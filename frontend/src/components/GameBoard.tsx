@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { GRID_SIZE, TOTAL_CELLS } from "../lib/contract";
 import { cellLabel } from "../lib/utils";
 
@@ -15,42 +16,45 @@ interface Props {
   onCellClick?: (cell: number) => void;
   label: string;
   showCoords?: boolean;
+  showRadar?: boolean;
+  highlight?: number | null;
 }
 
-export default function GameBoard({ cells, clickable, onCellClick, label, showCoords = true }: Props) {
+export default function GameBoard({ cells, clickable, onCellClick, label, showCoords = true, showRadar = false, highlight }: Props) {
+  const [hoveredCell, setHoveredCell] = useState<number | null>(null);
   const colHeaders = Array.from({ length: GRID_SIZE }, (_, i) => String.fromCharCode(65 + i));
   const rowHeaders = Array.from({ length: GRID_SIZE }, (_, i) => String(i + 1));
 
   return (
-    <div className="animate-in">
-      <h3 style={{
-        fontFamily: "var(--font-mono)",
-        fontSize: "0.85rem",
-        color: "var(--text-secondary)",
-        textTransform: "uppercase",
-        letterSpacing: "0.1em",
-        marginBottom: "0.75rem",
-        textAlign: "center",
-      }}>
+    <div className="animate-scale" style={{ position: "relative" }}>
+      <div className="panel-header" style={{ justifyContent: "center" }}>
+        <span className="dot" />
         {label}
-      </h3>
+        {hoveredCell !== null && (
+          <span style={{ color: "var(--text-muted)", marginLeft: "auto" }}>
+            [{cellLabel(hoveredCell)}]
+          </span>
+        )}
+      </div>
 
-      <div style={{ display: "inline-block" }}>
+      <div style={{ position: "relative", display: "inline-block" }}>
+        {showRadar && <div className="radar-sweep" />}
+
         {showCoords && (
           <div style={{
             display: "grid",
-            gridTemplateColumns: `2rem repeat(${GRID_SIZE}, 1fr)`,
-            gap: "4px",
-            maxWidth: "352px",
-            marginBottom: "4px",
+            gridTemplateColumns: `1.5rem repeat(${GRID_SIZE}, var(--grid-cell-size))`,
+            gap: "3px",
+            marginBottom: "3px",
           }}>
             <div />
             {colHeaders.map((h) => (
               <div key={h} style={{
                 textAlign: "center",
                 fontFamily: "var(--font-mono)",
-                fontSize: "0.7rem",
-                color: "var(--text-muted)",
+                fontSize: "0.65rem",
+                color: "var(--cyan-dim)",
+                letterSpacing: "0.1em",
               }}>
                 {h}
               </div>
@@ -61,10 +65,11 @@ export default function GameBoard({ cells, clickable, onCellClick, label, showCo
         {rowHeaders.map((rh, row) => (
           <div key={row} style={{
             display: "grid",
-            gridTemplateColumns: showCoords ? `2rem repeat(${GRID_SIZE}, 1fr)` : `repeat(${GRID_SIZE}, 1fr)`,
-            gap: "4px",
-            maxWidth: showCoords ? "352px" : "320px",
-            marginBottom: "4px",
+            gridTemplateColumns: showCoords
+              ? `1.5rem repeat(${GRID_SIZE}, var(--grid-cell-size))`
+              : `repeat(${GRID_SIZE}, var(--grid-cell-size))`,
+            gap: "3px",
+            marginBottom: "3px",
           }}>
             {showCoords && (
               <div style={{
@@ -72,8 +77,8 @@ export default function GameBoard({ cells, clickable, onCellClick, label, showCo
                 alignItems: "center",
                 justifyContent: "center",
                 fontFamily: "var(--font-mono)",
-                fontSize: "0.7rem",
-                color: "var(--text-muted)",
+                fontSize: "0.65rem",
+                color: "var(--cyan-dim)",
               }}>
                 {rh}
               </div>
@@ -81,20 +86,24 @@ export default function GameBoard({ cells, clickable, onCellClick, label, showCo
             {Array.from({ length: GRID_SIZE }, (_, col) => {
               const cell = row * GRID_SIZE + col;
               const state = cells[cell] || {};
+              const isHighlighted = highlight === cell;
               const classes = [
                 "grid-cell",
                 clickable && !state.isHit && !state.isMiss && !state.isPending ? "clickable" : "",
-                state.isShip ? "ship" : "",
+                state.isShip && !state.isHit ? "ship" : "",
                 state.isHit ? "hit" : "",
                 state.isMiss ? "miss" : "",
                 state.isSelected ? "selected" : "",
                 state.isPending ? "pending" : "",
+                isHighlighted ? "shake" : "",
               ].filter(Boolean).join(" ");
 
               return (
                 <div
                   key={cell}
                   className={classes}
+                  onMouseEnter={() => setHoveredCell(cell)}
+                  onMouseLeave={() => setHoveredCell(null)}
                   onClick={() => {
                     if (clickable && onCellClick && !state.isHit && !state.isMiss && !state.isPending) {
                       onCellClick(cell);
@@ -106,6 +115,15 @@ export default function GameBoard({ cells, clickable, onCellClick, label, showCo
             })}
           </div>
         ))}
+
+        {/* Grid border glow */}
+        <div style={{
+          position: "absolute",
+          inset: "-2px",
+          border: "1px solid rgba(6, 214, 224, 0.1)",
+          borderRadius: "6px",
+          pointerEvents: "none",
+        }} />
       </div>
     </div>
   );

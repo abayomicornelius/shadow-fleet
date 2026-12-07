@@ -14,40 +14,61 @@ export default function WaitingRoom({ gameId, phase, opponentJoined, opponentPla
       justifyContent: "center",
       padding: "3rem 1rem",
       textAlign: "center",
+      position: "relative",
+      zIndex: 2,
     }}>
+      {/* Sonar animation */}
       <div style={{
-        width: "64px",
-        height: "64px",
+        width: "80px",
+        height: "80px",
         borderRadius: "50%",
-        border: "3px solid var(--border)",
-        borderTopColor: "var(--cyan)",
-        animation: "spin 1s linear infinite",
+        border: "2px solid var(--cyan-dim)",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
         marginBottom: "1.5rem",
-      }} />
-
-      <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
+        position: "relative",
+      }}>
+        <div style={{
+          position: "absolute",
+          inset: 0,
+          borderRadius: "50%",
+          animation: "sonar 2s ease-out infinite",
+        }} />
+        <div style={{
+          width: "12px",
+          height: "12px",
+          borderRadius: "50%",
+          background: "var(--cyan)",
+          boxShadow: "0 0 12px var(--cyan-glow)",
+          animation: "blink 1.5s infinite",
+        }} />
+      </div>
 
       <h3 style={{
         fontFamily: "var(--font-mono)",
-        fontSize: "1.25rem",
+        fontSize: "1.15rem",
         marginBottom: "0.75rem",
+        letterSpacing: "0.08em",
       }}>
-        {!opponentJoined ? "Waiting for Opponent" : "Waiting for Ships"}
+        {!opponentJoined ? "SCANNING FOR OPPONENT" : "AWAITING DEPLOYMENT"}
       </h3>
 
-      <p style={{ color: "var(--text-secondary)", marginBottom: "1.5rem", maxWidth: "400px" }}>
+      <p style={{ color: "var(--text-secondary)", marginBottom: "1.5rem", maxWidth: "380px", fontSize: "0.9rem" }}>
         {!opponentJoined
           ? "Share this game ID with a friend to start the battle."
           : "Your opponent is still placing their ships on the encrypted grid."}
       </p>
 
-      <div className="card" style={{
+      {/* Game ID display */}
+      <div className="panel" style={{
         display: "flex",
         alignItems: "center",
         gap: "1rem",
-        padding: "1rem 1.5rem",
+        padding: "1rem 1.75rem",
       }}>
-        <span style={{ color: "var(--text-muted)", fontFamily: "var(--font-mono)", fontSize: "0.8rem" }}>
+        <span className="panel-header" style={{ margin: 0 }}>
+          <span className="dot" />
           GAME ID
         </span>
         <span style={{
@@ -55,16 +76,18 @@ export default function WaitingRoom({ gameId, phase, opponentJoined, opponentPla
           fontSize: "2rem",
           fontWeight: 700,
           color: "var(--cyan)",
+          textShadow: "0 0 15px var(--cyan-glow)",
         }}>
           #{gameId}
         </span>
       </div>
 
+      {/* Status steps */}
       <div style={{
         marginTop: "2rem",
         display: "flex",
         flexDirection: "column",
-        gap: "0.5rem",
+        gap: "0.6rem",
       }}>
         <StatusStep done={true} label="Game created" />
         <StatusStep done={opponentJoined} label="Opponent joined" />
@@ -82,17 +105,20 @@ function StatusStep({ done, label }: { done: boolean; label: string }) {
       gap: "0.75rem",
       color: done ? "var(--green)" : "var(--text-muted)",
       fontFamily: "var(--font-mono)",
-      fontSize: "0.85rem",
+      fontSize: "0.8rem",
+      letterSpacing: "0.03em",
     }}>
       <span style={{
-        width: "20px",
-        height: "20px",
+        width: "22px",
+        height: "22px",
         borderRadius: "50%",
         border: `2px solid ${done ? "var(--green)" : "var(--border)"}`,
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        fontSize: "0.7rem",
+        fontSize: "0.65rem",
+        boxShadow: done ? "0 0 8px var(--green-glow)" : "none",
+        transition: "all 0.3s",
       }}>
         {done ? "✓" : ""}
       </span>

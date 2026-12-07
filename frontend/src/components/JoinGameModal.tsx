@@ -13,7 +13,8 @@ export default function JoinGameModal({ onJoin, onClose, loading }: Props) {
     <div style={{
       position: "fixed",
       inset: 0,
-      background: "rgba(2, 6, 23, 0.85)",
+      background: "rgba(2, 10, 20, 0.9)",
+      backdropFilter: "blur(8px)",
       display: "flex",
       alignItems: "center",
       justifyContent: "center",
@@ -22,23 +23,24 @@ export default function JoinGameModal({ onJoin, onClose, loading }: Props) {
     }}
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
-      <div className="card animate-in" style={{
-        maxWidth: "400px",
+      <div className="panel animate-scale" style={{
+        maxWidth: "380px",
         width: "100%",
         padding: "2rem",
         textAlign: "center",
       }}>
         <h3 style={{
           fontFamily: "var(--font-mono)",
-          fontSize: "1.25rem",
-          marginBottom: "1rem",
+          fontSize: "1.1rem",
+          marginBottom: "0.75rem",
+          letterSpacing: "0.08em",
         }}>
-          Join Game
+          JOIN ENGAGEMENT
         </h3>
 
         <p style={{
           color: "var(--text-secondary)",
-          fontSize: "0.9rem",
+          fontSize: "0.85rem",
           marginBottom: "1.5rem",
         }}>
           Enter the game ID shared by your opponent.
@@ -48,24 +50,28 @@ export default function JoinGameModal({ onJoin, onClose, loading }: Props) {
           type="number"
           value={gameId}
           onChange={(e) => setGameId(e.target.value)}
-          placeholder="Game ID"
+          placeholder="GAME ID"
           style={{
             width: "100%",
-            padding: "0.75rem 1rem",
-            background: "var(--bg-cell)",
-            border: "2px solid var(--border)",
-            borderRadius: "0.75rem",
-            color: "var(--text-primary)",
+            padding: "0.85rem 1rem",
+            background: "rgba(5, 20, 40, 0.8)",
+            border: "1px solid var(--border)",
+            borderRadius: "0.5rem",
+            color: "var(--cyan)",
             fontFamily: "var(--font-mono)",
-            fontSize: "1.25rem",
+            fontSize: "1.5rem",
             textAlign: "center",
             marginBottom: "1.5rem",
+            outline: "none",
+            transition: "border-color 0.2s",
           }}
+          onFocus={(e) => e.target.style.borderColor = "var(--cyan)"}
+          onBlur={(e) => e.target.style.borderColor = "var(--border)"}
         />
 
         <div style={{ display: "flex", gap: "0.75rem" }}>
           <button className="btn btn-secondary" onClick={onClose} style={{ flex: 1 }}>
-            Cancel
+            CANCEL
           </button>
           <button
             className="btn btn-primary"
@@ -73,7 +79,7 @@ export default function JoinGameModal({ onJoin, onClose, loading }: Props) {
             disabled={loading || !gameId}
             style={{ flex: 1 }}
           >
-            {loading ? "Joining..." : "Join"}
+            {loading ? "JOINING..." : "⚓ JOIN"}
           </button>
         </div>
       </div>

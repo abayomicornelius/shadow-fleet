@@ -12,6 +12,10 @@ export function cellLabel(cell: number): string {
   return `${colLetter}${row + 1}`;
 }
 
+export function shortenAddress(address: string): string {
+  return `${address.slice(0, 6)}...${address.slice(-4)}`;
+}
+
 export function sleep(ms: number): Promise<void> {
   return new Promise((r) => setTimeout(r, ms));
 }

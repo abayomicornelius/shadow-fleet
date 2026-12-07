@@ -1,7 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="12" fill="#0f172a"/>
-  <path d="M12 42 L32 20 L52 42 Z" fill="none" stroke="#06b6d4" stroke-width="3" stroke-linejoin="round"/>
-  <line x1="22" y1="42" x2="42" y2="42" stroke="#06b6d4" stroke-width="3"/>
-  <circle cx="32" cy="32" r="3" fill="#f59e0b"/>
-  <path d="M8 46 Q32 52 56 46" fill="none" stroke="#334155" stroke-width="2"/>
+  <rect width="64" height="64" rx="14" fill="#020a14"/>
+  <rect x="2" y="2" width="60" height="60" rx="12" fill="none" stroke="#1a3050" stroke-width="1.5"/>
+  <path d="M14 44 L32 16 L50 44 Z" fill="rgba(6,214,224,0.08)" stroke="#06d6e0" stroke-width="2.5" stroke-linejoin="round"/>
+  <line x1="22" y1="44" x2="42" y2="44" stroke="#06d6e0" stroke-width="2.5"/>
+  <circle cx="32" cy="32" r="4" fill="#f0a030">
+    <animate attributeName="opacity" values="1;0.5;1" dur="2s" repeatCount="indefinite"/>
+  </circle>
+  <path d="M8 48 Q32 54 56 48" fill="none" stroke="rgba(6,214,224,0.2)" stroke-width="1.5"/>
 </svg>
