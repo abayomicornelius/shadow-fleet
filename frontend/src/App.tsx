@@ -11,6 +11,8 @@ import GameOver from "./components/GameOver";
 import RoundComplete from "./components/RoundComplete";
 import WaitingRoom from "./components/WaitingRoom";
 import JoinGameModal from "./components/JoinGameModal";
+import PassDevice from "./components/PassDevice";
+import PvpGameOver from "./components/PvpGameOver";
 import {
   SHADOW_FLEET_ADDRESS,
   SHADOW_FLEET_ABI,
@@ -20,6 +22,7 @@ import {
 } from "./lib/contract";
 import { connectWallet } from "./lib/wallet";
 import { DemoEngine, CampaignState, RoundModifier } from "./lib/demoGame";
+import { LocalMultiplayerEngine, PvpState } from "./lib/localMultiplayer";
 import { Sound } from "./lib/sound";
 
 const IS_DEMO = !SHADOW_FLEET_ADDRESS;
@@ -41,6 +44,12 @@ export default function App() {
   const [campaign, setCampaign] = useState<CampaignState | null>(null);
   const [showRoundEnd, setShowRoundEnd] = useState(false);
   const [sonarResult, setSonarResult] = useState<{ count: number; cells: number[] } | null>(null);
+
+  // Local PvP state
+  const pvpRef = useRef<LocalMultiplayerEngine | null>(null);
+  const [pvpState, setPvpState] = useState<PvpState | null>(null);
+  const [pvpMode, setPvpMode] = useState(false);
+  const [pvpLastShot, setPvpLastShot] = useState<{ player: number; cell: number; isHit: boolean } | null>(null);
 
   const getContract = useCallback(() => {
     if (!signer || IS_DEMO) return null;
@@ -396,6 +405,64 @@ export default function App() {
     setLoading(false);
   }
 
+  // ── Local PvP handlers ─────────────────────────────────────────────
+
+  function handleStartPvp() {
+    const engine = new LocalMultiplayerEngine();
+    pvpRef.current = engine;
+    setPvpMode(true);
+    setPvpState(engine.getState());
+    setPvpLastShot(null);
+    setGameId(null);
+    setGame(null);
+    setShots([]);
+    setMyShips([]);
+    demoRef.current = null;
+    setCampaign(null);
+  }
+
+  function handlePvpPlaceShips(positions: number[]) {
+    if (!pvpRef.current || !pvpState) return;
+    const currentPlayer = pvpState.phase === "p1-place" ? 1 : 2;
+    pvpRef.current.placeShips(currentPlayer as 1 | 2, positions);
+    setPvpState(pvpRef.current.getState());
+  }
+
+  function handlePvpPassReady() {
+    if (!pvpRef.current) return;
+    pvpRef.current.confirmPassDevice();
+    setPvpState(pvpRef.current.getState());
+  }
+
+  async function handlePvpFire(cell: number) {
+    if (!pvpRef.current || !pvpState) return;
+    const currentPlayer = pvpState.phase === "p1-battle" ? 1 : 2;
+    setLoading(true);
+    await new Promise((r) => setTimeout(r, 500));
+
+    const result = pvpRef.current.fire(currentPlayer as 1 | 2, cell);
+
+    if (result.isHit) {
+      Sound.hit();
+      toast.success("DIRECT HIT — enemy vessel destroyed!");
+    } else {
+      Sound.miss();
+      toast("Splash — no contact", { icon: "〰" });
+    }
+
+    setPvpLastShot({ player: currentPlayer, cell, isHit: result.isHit });
+    setPvpState(pvpRef.current.getState());
+    setLoading(false);
+
+    if (result.gameOver) {
+      Sound.victory();
+    }
+  }
+
+  function handlePvpRematch() {
+    handleStartPvp();
+  }
+
   // ── Round management ──────────────────────────────────────────────
 
   function handleNextRound() {
@@ -419,11 +486,99 @@ export default function App() {
     setCampaign(null);
     setShowRoundEnd(false);
     setSonarResult(null);
+    pvpRef.current = null;
+    setPvpState(null);
+    setPvpMode(false);
+    setPvpLastShot(null);
   }
 
   // ── Render ────────────────────────────────────────────────────────
 
   function renderContent() {
+    // ── Local PvP mode ──────────────────────────────────────────
+    if (pvpMode && pvpRef.current && pvpState) {
+      // Game over
+      if (pvpState.phase === "finished" && pvpState.winner !== 0) {
+        return (
+          <PvpGameOver
+            winner={pvpState.winner as 1 | 2}
+            stats={pvpRef.current.getStats()}
+            onRematch={handlePvpRematch}
+            onBackToMenu={resetAll}
+          />
+        );
+      }
+
+      // Pass device screens
+      if (pvpState.phase === "pass-to-p2-place") {
+        return <PassDevice targetPlayer={2} context="place" onReady={handlePvpPassReady} />;
+      }
+      if (pvpState.phase === "pass-to-p1") {
+        return <PassDevice targetPlayer={1} context="battle" onReady={handlePvpPassReady} />;
+      }
+      if (pvpState.phase === "pass-to-p2") {
+        return <PassDevice targetPlayer={2} context="battle" lastShotResult={pvpLastShot} onReady={handlePvpPassReady} />;
+      }
+
+      // Ship placement
+      if (pvpState.phase === "p1-place" || pvpState.phase === "p2-place") {
+        const placingPlayer = pvpState.phase === "p1-place" ? 1 : 2;
+        return (
+          <div>
+            <div style={{
+              textAlign: "center",
+              fontFamily: "var(--font-mono)",
+              fontSize: "0.8rem",
+              color: placingPlayer === 1 ? "var(--cyan)" : "var(--green)",
+              letterSpacing: "0.1em",
+              padding: "0.75rem",
+              position: "relative",
+              zIndex: 2,
+            }}>
+              PLAYER {placingPlayer} — DEPLOY YOUR FLEET
+            </div>
+            <ShipPlacement onConfirm={handlePvpPlaceShips} loading={loading} />
+          </div>
+        );
+      }
+
+      // Battle
+      if (pvpState.phase === "p1-battle" || pvpState.phase === "p2-battle") {
+        const battlePlayer = pvpState.phase === "p1-battle" ? 1 : 2;
+        const playerAddr = pvpRef.current.getPlayerAddr(battlePlayer as 1 | 2);
+        const myShipsNow = pvpRef.current.getPlayerShips(battlePlayer as 1 | 2);
+        const allShots = pvpRef.current.getShotsForPlayer(battlePlayer as 1 | 2);
+        const gameForPlayer = pvpRef.current.getGameForPlayer(battlePlayer as 1 | 2);
+
+        return (
+          <div>
+            <div style={{
+              textAlign: "center",
+              fontFamily: "var(--font-mono)",
+              fontSize: "0.85rem",
+              color: battlePlayer === 1 ? "var(--cyan)" : "var(--green)",
+              letterSpacing: "0.1em",
+              padding: "0.75rem",
+              position: "relative",
+              zIndex: 2,
+              textShadow: `0 0 15px ${battlePlayer === 1 ? "var(--cyan-glow)" : "var(--green-glow)"}`,
+            }}>
+              ⚔️ PLAYER {battlePlayer}'S TURN — FIRE AT WILL
+            </div>
+            <BattleView
+              game={gameForPlayer}
+              gameId={0}
+              myAddress={playerAddr}
+              myShips={myShipsNow}
+              shots={allShots}
+              onFire={handlePvpFire}
+              firing={loading}
+            />
+          </div>
+        );
+      }
+    }
+
     // Round complete screen (demo mode)
     if (IS_DEMO && showRoundEnd && demoRef.current) {
       const stats = demoRef.current.getLastRoundStats();
@@ -450,6 +605,7 @@ export default function App() {
           connected={!!address || IS_DEMO}
           onCreateGame={handleCreateGame}
           onJoinGame={() => IS_DEMO ? handleCreateGame() : setShowJoinModal(true)}
+          onLocalPvp={IS_DEMO ? handleStartPvp : undefined}
           isDemo={IS_DEMO}
         />
       );
@@ -461,7 +617,7 @@ export default function App() {
         game.player2.toLowerCase() === address.toLowerCase());
 
     if (!iAmInGame) {
-      return <HeroLanding connected={!!address || IS_DEMO} onCreateGame={handleCreateGame} onJoinGame={() => setShowJoinModal(true)} isDemo={IS_DEMO} />;
+      return <HeroLanding connected={!!address || IS_DEMO} onCreateGame={handleCreateGame} onJoinGame={() => setShowJoinModal(true)} onLocalPvp={IS_DEMO ? handleStartPvp : undefined} isDemo={IS_DEMO} />;
     }
 
     // For non-demo, finished = GameOver screen
@@ -514,7 +670,7 @@ export default function App() {
       <Header address={address} onConnect={IS_DEMO ? undefined : handleConnect} onDisconnect={IS_DEMO ? undefined : handleDisconnect} isDemo={IS_DEMO} />
       {IS_DEMO && (
         <div className="demo-banner">
-          ◆ DEMO MODE — {campaign ? `ROUND ${campaign.round} · ${campaign.rank} · ${campaign.difficulty}${campaign.winStreak >= 3 ? ` · 🔥${campaign.winStreak} STREAK` : ""}` : "INFINITE CAMPAIGN VS AI"} ◆
+          ◆ {pvpMode ? `LOCAL PVP — ${pvpState?.phase === "finished" ? "GAME OVER" : `TURN ${pvpState?.turnNumber || 0} · P1: ${pvpState?.p1Hits || 0} HITS · P2: ${pvpState?.p2Hits || 0} HITS`}` : campaign ? `ROUND ${campaign.round} · ${campaign.rank} · ${campaign.difficulty}${campaign.winStreak >= 3 ? ` · 🔥${campaign.winStreak} STREAK` : ""}` : "DEMO MODE"} ◆
         </div>
       )}
       <main style={{ flex: 1, display: "flex", flexDirection: "column", position: "relative", zIndex: 2 }}>

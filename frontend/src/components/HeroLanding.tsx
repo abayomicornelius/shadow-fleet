@@ -4,11 +4,12 @@ import { Sound } from "../lib/sound";
 interface Props {
   onCreateGame: () => void;
   onJoinGame: () => void;
+  onLocalPvp?: () => void;
   connected: boolean;
   isDemo?: boolean;
 }
 
-export default function HeroLanding({ onCreateGame, onJoinGame, connected, isDemo }: Props) {
+export default function HeroLanding({ onCreateGame, onJoinGame, onLocalPvp, connected, isDemo }: Props) {
   const [typedText, setTypedText] = useState("");
   const fullText = "ENCRYPTED NAVAL WARFARE";
 
@@ -124,8 +125,17 @@ export default function HeroLanding({ onCreateGame, onJoinGame, connected, isDem
           onClick={() => { Sound.gameStart(); onCreateGame(); }}
           disabled={!connected && !isDemo}
         >
-          {isDemo ? "▶ PLAY DEMO" : "⚓ CREATE GAME"}
+          {isDemo ? "▶ SOLO VS AI" : "⚓ CREATE GAME"}
         </button>
+        {isDemo && onLocalPvp && (
+          <button
+            className="btn btn-secondary btn-lg"
+            onClick={() => { Sound.gameStart(); onLocalPvp(); }}
+            style={{ borderColor: "rgba(100, 220, 100, 0.4)", color: "var(--green)" }}
+          >
+            👥 2 PLAYER
+          </button>
+        )}
         {!isDemo && (
           <button
             className="btn btn-secondary btn-lg"
