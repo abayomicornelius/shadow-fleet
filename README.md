@@ -75,40 +75,70 @@ The contract never sees the actual ship positions. It operates on ciphertexts us
 
 ## Gameplay Features
 
-### 3-Round Campaign
+### Infinite Campaign Mode
 
-Shadow Fleet is not a single match — it's a **3-round escalating campaign** against an AI opponent (demo) or another player (on-chain).
+Shadow Fleet is not a single match — it's an **infinite, endlessly escalating campaign** against an increasingly brutal AI opponent. There is no round cap. Play until you fall.
 
-| Round | Difficulty | AI Behavior | Unlocks |
-|-------|-----------|-------------|---------|
-| **1** | ENSIGN | Random targeting | — |
-| **2** | CAPTAIN | Hunt-mode (tracks hit neighbors) + checkerboard search | 📡 Sonar Ping |
-| **3** | ADMIRAL | Aggressive hunting + 40% smart targeting | 💣 Torpedo Barrage, 🛡️ EMP Shield |
+#### Difficulty Progression
 
-**Campaign rules:**
-- Two losses end the campaign early
-- Score accumulates across rounds (base + accuracy bonus − damage penalty + ability bonus)
-- After-action report between rounds shows accuracy, shots, time, and damage stats
+| Rounds | Rank | Difficulty | AI Behavior |
+|--------|------|-----------|-------------|
+| 1–2 | ENSIGN | EASY | Random targeting |
+| 3–4 | LIEUTENANT | MODERATE | Hunt-mode + checkerboard search |
+| 5–7 | CAPTAIN | HARD | Aggressive hunting + 25% smart targeting |
+| 8–10 | COMMANDER | BRUTAL | 45% smart targeting + periodic snipe |
+| 11–15 | ADMIRAL | NIGHTMARE | 60% smart targeting + frequent snipes |
+| 16+ | FLEET ADMIRAL → SUPREME COMMANDER | IMPOSSIBLE | 70%+ smart targeting, relentless AI |
+
+#### Round Modifiers (Round 4+)
+
+Starting at round 4, each round applies a random modifier that changes the rules:
+
+| Modifier | Icon | Effect |
+|----------|------|--------|
+| Rough Seas | 🌊 | 15% chance your shots drift to an adjacent cell |
+| Dense Fog | 🌫️ | Sonar Ping is jammed for the round |
+| Intel Leak | 🕵️ | AI knows one of your ship positions from the start |
+| Double Salvo | ⚡ | AI fires twice per turn |
+| Armored Fleet | 🛡️ | AI has 6 ships instead of 5 |
+| Ghost Signal | 👻 | Sonar returns +1 false contact per scan |
+| Rapid Fire | 🔥 | Both you and the AI fire 2 shots per turn |
+| Minefield | 💥 | 3 random cells are mines — hitting one costs you a turn |
+
+#### Campaign Rules
+
+- **3 consecutive losses** end the campaign (not total losses — keep winning to reset the counter)
+- Score accumulates infinitely across rounds with escalating round bonuses
+- **Win streak multiplier**: 3+ consecutive wins multiply score by ×1.25, ×1.50, ×1.75, etc.
+- After-action report between rounds shows accuracy, shots, time, damage, and modifier stats
 
 ### FHE-Powered Special Abilities
 
-Each ability maps to a real FHE concept:
+Each ability maps to a real FHE concept and unlocks at higher rounds:
 
-| Ability | Icon | Uses | Round | Description |
-|---------|------|------|-------|-------------|
-| **Sonar Ping** | 📡 | 2 per round | 2+ | Homomorphic probe — reveals ship count in a 3×3 zone without decrypting individual positions. Models `FHE.eq` aggregation across a region. |
-| **Torpedo Barrage** | 💣 | 1 per round | 3 | Fires at a cell plus its 4 orthogonal neighbors in one turn. Represents batched FHE evaluations. |
-| **EMP Shield** | 🛡️ | 1 per round | 3 | Jams enemy sensors — their next shot is guaranteed to miss. Models encrypted access control. |
+| Ability | Icon | Uses | Unlocks | Description |
+|---------|------|------|---------|-------------|
+| **Sonar Ping** | 📡 | 2 (3 at R6, 4 at R15) | Round 1 | Homomorphic probe — reveals ship count in a 3×3 zone without decrypting individual positions. Models `FHE.eq` aggregation across a region. |
+| **Torpedo Barrage** | 💣 | 1 (2 at R10) | Round 3 | Fires at a cell plus its 4 orthogonal neighbors in one turn. Represents batched FHE evaluations. |
+| **EMP Shield** | 🛡️ | 1 (2 at R12) | Round 5 | Jams enemy sensors — their next shot is guaranteed to miss. Models encrypted access control. |
+| **Recon Drone** | 🛩️ | 1 | Round 8 | Reveals one random enemy ship position on your grid. Models selective FHE decryption. |
+| **Air Strike** | ✈️ | 1 | Round 12 | Carpet-bombs an entire row — fires at all 5 cells. Models bulk FHE computation. |
+
+Ability uses scale up at milestone rounds, keeping late-game rounds viable against the escalating AI.
 
 ### Scoring System
 
 ```
-Score = Base + Accuracy Bonus − Damage Penalty + Ability Bonus
+Score = Base + Round Bonus + Accuracy Bonus − Damage Penalty + Ability Bonus + Modifier Bonus
 
-Base:            1000 (win) / 200 (loss)
+Base:            1000 (win) / 150 (loss)
+Round Bonus:     round × 100
 Accuracy Bonus:  accuracy% × 5
-Damage Penalty:  hits_taken × 100
-Ability Bonus:   abilities_used × 50
+Damage Penalty:  hits_taken × 80
+Ability Bonus:   abilities_used × 40
+Modifier Bonus:  200 (if round had a modifier)
+
+Win Streak ×:    ×1.25 at 3-streak, +0.25 per additional win
 ```
 
 ### Visual & Audio Design
@@ -201,7 +231,7 @@ cp .env.example .env
 npm run dev
 ```
 
-> **Demo mode**: If no `VITE_CONTRACT_ADDRESS` is set, the frontend runs a full demo campaign against an AI opponent with all features — no wallet or deployment required.
+> **Demo mode**: If no `VITE_CONTRACT_ADDRESS` is set, the frontend runs an infinite campaign against an AI opponent with escalating difficulty, round modifiers, 5 abilities, and scoring — no wallet or deployment required.
 
 ## Project Structure
 
