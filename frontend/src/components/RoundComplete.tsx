@@ -24,7 +24,21 @@ export default function RoundComplete({ stats, campaign, newAbility, canAdvance,
     else Sound.defeat();
   }, []);
 
-  const campaignWon = isCampaignOver && campaign.roundsWon > campaign.roundsLost;
+  const recentHistory = campaign.roundHistory.slice(-8);
+  const nextDifficulty = campaign.round < 2 ? "EASY"
+    : campaign.round < 4 ? "MODERATE"
+    : campaign.round < 7 ? "HARD"
+    : campaign.round < 10 ? "BRUTAL"
+    : campaign.round < 15 ? "NIGHTMARE"
+    : "IMPOSSIBLE";
+
+  const upcomingAbility = (() => {
+    const unlocks: Record<number, string> = { 1: "📡 Sonar Ping", 3: "💣 Torpedo Barrage", 5: "🛡️ EMP Shield", 8: "🛩️ Recon Drone", 12: "✈️ Air Strike" };
+    for (const [round, name] of Object.entries(unlocks)) {
+      if (Number(round) > campaign.round) return { round: Number(round), name };
+    }
+    return null;
+  })();
 
   return (
     <div className="animate-in" style={{
@@ -55,86 +69,131 @@ export default function RoundComplete({ stats, campaign, newAbility, canAdvance,
         ROUND {stats.round} — {stats.won ? "VICTORY" : "DEFEAT"}
       </h2>
 
-      <p style={{ color: "var(--text-muted)", fontSize: "0.8rem", fontFamily: "var(--font-mono)", marginBottom: "1.5rem" }}>
-        DIFFICULTY: {campaign.difficulty}
+      <p style={{ color: "var(--text-muted)", fontSize: "0.8rem", fontFamily: "var(--font-mono)", marginBottom: "0.5rem" }}>
+        {campaign.rank} · {campaign.difficulty}
       </p>
 
+      {/* Modifier badge */}
+      {stats.modifier && (
+        <div style={{
+          fontFamily: "var(--font-mono)",
+          fontSize: "0.65rem",
+          color: "var(--amber)",
+          padding: "0.25rem 0.75rem",
+          border: "1px solid rgba(240, 160, 48, 0.3)",
+          borderRadius: "1rem",
+          marginBottom: "1rem",
+          background: "rgba(240, 160, 48, 0.05)",
+        }}>
+          {stats.modifier.icon} {stats.modifier.name}: {stats.modifier.desc}
+        </div>
+      )}
+
       {/* Stats grid */}
-      <div className="panel" style={{
-        width: "100%",
-        padding: "1.25rem",
-        marginBottom: "1.25rem",
-      }}>
+      <div className="panel" style={{ width: "100%", padding: "1.25rem", marginBottom: "1.25rem" }}>
         <div className="panel-header" style={{ justifyContent: "center" }}>
           <span className="dot" />
           AFTER-ACTION REPORT
         </div>
-        <div style={{
-          display: "grid",
-          gridTemplateColumns: "1fr 1fr 1fr",
-          gap: "1rem",
-        }}>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "1rem" }}>
           <StatBox label="ACCURACY" value={`${stats.accuracy}%`} color={stats.accuracy >= 50 ? "var(--green)" : "var(--amber)"} />
           <StatBox label="SHOTS FIRED" value={`${stats.playerShots}`} color="var(--cyan)" />
           <StatBox label="TIME" value={formatTime(stats.timeMs)} color="var(--text-primary)" />
-          <StatBox label="YOUR HITS" value={`${stats.playerHits}/5`} color="var(--cyan)" />
+          <StatBox label="YOUR HITS" value={`${stats.playerHits}/${campaign.aiShipCount}`} color="var(--cyan)" />
           <StatBox label="DAMAGE TAKEN" value={`${stats.aiHits}/5`} color="var(--red)" />
           <StatBox label="ABILITIES" value={`${stats.abilitiesUsed}`} color="var(--amber)" />
         </div>
       </div>
 
-      {/* Score */}
+      {/* Score + streak + history */}
       <div className="panel" style={{
         width: "100%",
         padding: "1rem 1.25rem",
         marginBottom: "1.25rem",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "space-between",
       }}>
-        <div style={{ textAlign: "left" }}>
-          <div style={{ fontFamily: "var(--font-mono)", fontSize: "0.65rem", color: "var(--text-muted)", letterSpacing: "0.1em" }}>
-            CAMPAIGN SCORE
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "0.75rem" }}>
+          <div style={{ textAlign: "left" }}>
+            <div style={{ fontFamily: "var(--font-mono)", fontSize: "0.65rem", color: "var(--text-muted)", letterSpacing: "0.1em" }}>
+              CAMPAIGN SCORE
+            </div>
+            <div style={{ fontFamily: "var(--font-mono)", fontSize: "2rem", fontWeight: 700, color: "var(--amber)", textShadow: "0 0 15px var(--amber-glow)" }}>
+              {campaign.totalScore.toLocaleString()}
+            </div>
           </div>
-          <div style={{ fontFamily: "var(--font-mono)", fontSize: "2rem", fontWeight: 700, color: "var(--amber)", textShadow: "0 0 15px var(--amber-glow)" }}>
-            {campaign.totalScore.toLocaleString()}
+          <div style={{ textAlign: "right" }}>
+            {campaign.winStreak >= 2 && (
+              <div style={{
+                fontFamily: "var(--font-mono)",
+                fontSize: "0.75rem",
+                color: "var(--amber)",
+                marginBottom: "0.25rem",
+              }}>
+                🔥 {campaign.winStreak} WIN STREAK
+                {campaign.winStreak >= 3 && (
+                  <span style={{ fontSize: "0.6rem", color: "var(--green)", marginLeft: "0.5rem" }}>
+                    ×{(1 + (campaign.winStreak - 2) * 0.25).toFixed(2)}
+                  </span>
+                )}
+              </div>
+            )}
+            <div style={{
+              fontFamily: "var(--font-mono)",
+              fontSize: "0.6rem",
+              color: "var(--text-muted)",
+            }}>
+              BEST STREAK: {campaign.bestStreak} · W{campaign.roundsWon} L{campaign.roundsLost}
+            </div>
           </div>
         </div>
-        <div style={{ display: "flex", gap: "0.75rem" }}>
-          {campaign.roundHistory.map((r, i) => (
+
+        {/* Recent round indicators */}
+        <div style={{ display: "flex", gap: "0.4rem", justifyContent: "center", flexWrap: "wrap" }}>
+          {recentHistory.map((r, i) => (
             <div key={i} style={{
-              width: "32px",
-              height: "32px",
+              width: "28px",
+              height: "28px",
               borderRadius: "50%",
               border: `2px solid ${r.won ? "var(--green)" : "var(--red)"}`,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
               fontFamily: "var(--font-mono)",
-              fontSize: "0.7rem",
+              fontSize: "0.6rem",
               color: r.won ? "var(--green)" : "var(--red)",
-              boxShadow: r.won ? "0 0 8px var(--green-glow)" : "0 0 8px var(--red-glow)",
+              boxShadow: r.won ? "0 0 6px var(--green-glow)" : "0 0 6px var(--red-glow)",
+              opacity: i === recentHistory.length - 1 ? 1 : 0.6,
             }}>
-              {r.won ? "W" : "L"}
+              {r.round}
             </div>
           ))}
-          {Array.from({ length: campaign.maxRounds - campaign.roundHistory.length }, (_, i) => (
-            <div key={`future-${i}`} style={{
-              width: "32px",
-              height: "32px",
+          {!isCampaignOver && (
+            <div style={{
+              width: "28px",
+              height: "28px",
               borderRadius: "50%",
-              border: "2px solid var(--border)",
+              border: "2px solid var(--amber)",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
               fontFamily: "var(--font-mono)",
-              fontSize: "0.7rem",
-              color: "var(--text-muted)",
+              fontSize: "0.6rem",
+              color: "var(--amber)",
+              animation: "blink 1.5s infinite",
             }}>
-              {campaign.round + i + 1}
+              {campaign.round + 1}
             </div>
-          ))}
+          )}
         </div>
+      </div>
+
+      {/* Score gained this round */}
+      <div style={{
+        fontFamily: "var(--font-mono)",
+        fontSize: "0.75rem",
+        color: "var(--green)",
+        marginBottom: "1rem",
+      }}>
+        +{stats.scoreGained.toLocaleString()} pts this round
       </div>
 
       {/* New ability unlock */}
@@ -169,6 +228,19 @@ export default function RoundComplete({ stats, campaign, newAbility, canAdvance,
         </div>
       )}
 
+      {/* Upcoming ability tease */}
+      {!newAbility && upcomingAbility && !isCampaignOver && (
+        <div style={{
+          fontFamily: "var(--font-mono)",
+          fontSize: "0.6rem",
+          color: "var(--text-muted)",
+          marginBottom: "1rem",
+          opacity: 0.7,
+        }}>
+          Next unlock: {upcomingAbility.name} at Round {upcomingAbility.round}
+        </div>
+      )}
+
       {/* Campaign end or next round */}
       {isCampaignOver ? (
         <div style={{ width: "100%" }}>
@@ -176,16 +248,17 @@ export default function RoundComplete({ stats, campaign, newAbility, canAdvance,
             fontSize: "1.25rem",
             fontFamily: "var(--font-mono)",
             fontWeight: 700,
-            color: campaignWon ? "var(--green)" : "var(--red)",
+            color: "var(--red)",
             marginBottom: "0.5rem",
             letterSpacing: "0.08em",
           }}>
-            {campaignWon ? "CAMPAIGN COMPLETE — ADMIRAL RANK" : "CAMPAIGN FAILED"}
+            CAMPAIGN OVER — 3 CONSECUTIVE LOSSES
           </div>
-          <p style={{ color: "var(--text-secondary)", fontSize: "0.85rem", marginBottom: "1.5rem" }}>
-            {campaignWon
-              ? `Final score: ${campaign.totalScore.toLocaleString()} — ${campaign.roundsWon} victories across ${campaign.maxRounds} engagements.`
-              : "Two defeats end the campaign. Regroup and try again."}
+          <p style={{ color: "var(--text-secondary)", fontSize: "0.85rem", marginBottom: "0.5rem" }}>
+            You reached Round {campaign.round} as {campaign.rank}.
+          </p>
+          <p style={{ color: "var(--text-muted)", fontSize: "0.75rem", marginBottom: "1.5rem", fontFamily: "var(--font-mono)" }}>
+            Final Score: {campaign.totalScore.toLocaleString()} · {campaign.roundsWon}W {campaign.roundsLost}L · Best Streak: {campaign.bestStreak}
           </p>
           <button className="btn btn-primary btn-lg" onClick={onBackToMenu}>
             ⚓ NEW CAMPAIGN
@@ -194,16 +267,21 @@ export default function RoundComplete({ stats, campaign, newAbility, canAdvance,
       ) : canAdvance ? (
         <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap", justifyContent: "center" }}>
           <button className="btn btn-primary btn-lg" onClick={() => { Sound.gameStart(); onNextRound(); }}>
-            ⚔️ ROUND {campaign.round + 1} — {campaign.round + 1 === 2 ? "CAPTAIN" : "ADMIRAL"}
+            ⚔️ ROUND {campaign.round + 1} — {nextDifficulty}
           </button>
           <button className="btn btn-secondary" onClick={onBackToMenu}>
             RETREAT
           </button>
         </div>
       ) : (
-        <button className="btn btn-primary btn-lg" onClick={onBackToMenu}>
-          ⚓ NEW CAMPAIGN
-        </button>
+        <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap", justifyContent: "center" }}>
+          <button className="btn btn-primary btn-lg" onClick={() => { Sound.gameStart(); onNextRound(); }}>
+            ⚔️ ROUND {campaign.round + 1} — REGROUP
+          </button>
+          <button className="btn btn-secondary" onClick={onBackToMenu}>
+            RETREAT
+          </button>
+        </div>
       )}
     </div>
   );

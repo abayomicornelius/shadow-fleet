@@ -19,7 +19,7 @@ import {
   ShotState,
 } from "./lib/contract";
 import { connectWallet } from "./lib/wallet";
-import { DemoEngine, CampaignState } from "./lib/demoGame";
+import { DemoEngine, CampaignState, RoundModifier } from "./lib/demoGame";
 import { Sound } from "./lib/sound";
 
 const IS_DEMO = !SHADOW_FLEET_ADDRESS;
@@ -158,7 +158,7 @@ export default function App() {
       setCampaign(engine.getCampaign());
       setShowRoundEnd(false);
       Sound.gameStart();
-      toast.success("Campaign started — Round 1: ENSIGN difficulty");
+      toast.success("Infinite campaign started — survive as long as you can!");
       if (!address) setAddress(addr);
       return;
     }
@@ -350,6 +350,52 @@ export default function App() {
     }
   }
 
+  function handleRecon() {
+    if (!demoRef.current) return;
+    const result = demoRef.current.useRecon();
+    if (result) {
+      setCampaign(demoRef.current.getCampaign());
+      toast.success(`RECON DRONE — enemy ship spotted at ${cellLabel(result.cell)}!`);
+    } else {
+      toast("RECON: No unknown ships remain", { icon: "🛩️" });
+    }
+  }
+
+  async function handleAirstrike(row: number) {
+    if (!demoRef.current) return;
+    setLoading(true);
+    toast("AIR STRIKE — carpet bombing row...", { icon: "✈️" });
+    await new Promise((r) => setTimeout(r, 800));
+
+    const result = demoRef.current.useAirstrike(row);
+    if (result.hitCells.length > 0) {
+      toast.success(`AIR STRIKE: ${result.hitCells.length} hit${result.hitCells.length > 1 ? "s" : ""}!`);
+    } else {
+      toast("AIR STRIKE: Row clear — no contacts", { icon: "〰" });
+    }
+
+    setGame(result.game);
+    setShots(result.shots);
+    setCampaign(demoRef.current.getCampaign());
+
+    if (result.game.phase !== Phase.Finished) {
+      await new Promise((r) => setTimeout(r, 1000));
+      const lastShot = result.shots[result.shots.length - 1];
+      if (lastShot.shooter !== address) {
+        if (lastShot.isHit) {
+          toast.error(`Enemy hit ${cellLabel(lastShot.targetCell)}!`);
+        } else {
+          toast(`Enemy missed at ${cellLabel(lastShot.targetCell)}`, { icon: "〰" });
+        }
+      }
+    }
+
+    setGame(demoRef.current.getGame());
+    setShots(demoRef.current.getShots());
+    setCampaign(demoRef.current.getCampaign());
+    setLoading(false);
+  }
+
   // ── Round management ──────────────────────────────────────────────
 
   function handleNextRound() {
@@ -449,6 +495,8 @@ export default function App() {
           onUseSonar={IS_DEMO ? handleSonar : undefined}
           onUseBarrage={IS_DEMO ? handleBarrage : undefined}
           onUseEmp={IS_DEMO ? handleEmp : undefined}
+          onUseRecon={IS_DEMO ? handleRecon : undefined}
+          onUseAirstrike={IS_DEMO ? handleAirstrike : undefined}
           sonarResult={sonarResult}
         />
       );
@@ -466,7 +514,7 @@ export default function App() {
       <Header address={address} onConnect={IS_DEMO ? undefined : handleConnect} onDisconnect={IS_DEMO ? undefined : handleDisconnect} isDemo={IS_DEMO} />
       {IS_DEMO && (
         <div className="demo-banner">
-          ◆ DEMO MODE — {campaign ? `ROUND ${campaign.round}/${campaign.maxRounds} · ${campaign.difficulty}` : "3-ROUND CAMPAIGN VS AI"} ◆
+          ◆ DEMO MODE — {campaign ? `ROUND ${campaign.round} · ${campaign.rank} · ${campaign.difficulty}${campaign.winStreak >= 3 ? ` · 🔥${campaign.winStreak} STREAK` : ""}` : "INFINITE CAMPAIGN VS AI"} ◆
         </div>
       )}
       <main style={{ flex: 1, display: "flex", flexDirection: "column", position: "relative", zIndex: 2 }}>

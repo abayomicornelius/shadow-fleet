@@ -17,6 +17,8 @@ interface Props {
   onUseSonar?: (cell: number) => void;
   onUseBarrage?: (cell: number) => void;
   onUseEmp?: () => void;
+  onUseRecon?: () => void;
+  onUseAirstrike?: (row: number) => void;
   sonarResult?: { count: number; cells: number[] } | null;
 }
 
@@ -31,7 +33,7 @@ let logId = 0;
 
 export default function BattleView({
   game, gameId, myAddress, myShips, shots, onFire, firing,
-  campaign, onUseSonar, onUseBarrage, onUseEmp, sonarResult,
+  campaign, onUseSonar, onUseBarrage, onUseEmp, onUseRecon, onUseAirstrike, sonarResult,
 }: Props) {
   const isMyTurn = game.currentTurn.toLowerCase() === myAddress.toLowerCase();
   const amPlayer1 = game.player1.toLowerCase() === myAddress.toLowerCase();
@@ -39,7 +41,7 @@ export default function BattleView({
   const opponentHits = amPlayer1 ? game.p2Hits : game.p1Hits;
   const [shaking, setShaking] = useState(false);
   const [highlightCell, setHighlightCell] = useState<number | null>(null);
-  const [activeAbility, setActiveAbility] = useState<"sonar" | "barrage" | null>(null);
+  const [activeAbility, setActiveAbility] = useState<"sonar" | "barrage" | "airstrike" | null>(null);
   const [sonarHighlight, setSonarHighlight] = useState<number[]>([]);
   const [log, setLog] = useState<LogEntry[]>([
     { id: logId++, text: `Round ${campaign?.round || 1} — battle stations`, type: "system", time: now() },
@@ -151,6 +153,10 @@ export default function BattleView({
       Sound.fire();
       onUseBarrage(cell);
       setActiveAbility(null);
+    } else if (activeAbility === "airstrike" && onUseAirstrike) {
+      Sound.fire();
+      onUseAirstrike(Math.floor(cell / GRID_SIZE));
+      setActiveAbility(null);
     } else {
       Sound.fire();
       onFire(cell);
@@ -182,9 +188,24 @@ export default function BattleView({
         flexWrap: "wrap",
       }}>
         {campaign && (
-          <span className="badge badge-amber" style={{ fontSize: "0.65rem" }}>
-            ROUND {campaign.round}/{campaign.maxRounds} — {campaign.difficulty}
-          </span>
+          <>
+            <span className="badge badge-amber" style={{ fontSize: "0.65rem" }}>
+              ROUND {campaign.round} · {campaign.rank}
+            </span>
+            <span className="badge badge-cyan" style={{ fontSize: "0.65rem" }}>
+              {campaign.difficulty}
+            </span>
+            {campaign.modifier && (
+              <span className="badge" style={{ fontSize: "0.6rem", border: "1px solid rgba(240, 160, 48, 0.4)", color: "var(--amber)", background: "rgba(240, 160, 48, 0.08)" }}>
+                {campaign.modifier.icon} {campaign.modifier.name}
+              </span>
+            )}
+            {campaign.winStreak >= 3 && (
+              <span className="badge" style={{ fontSize: "0.6rem", border: "1px solid rgba(100, 220, 100, 0.4)", color: "var(--green)", background: "rgba(100, 220, 100, 0.08)" }}>
+                🔥 {campaign.winStreak} STREAK
+              </span>
+            )}
+          </>
         )}
         <span className="badge badge-cyan" style={{ fontSize: "0.65rem" }}>
           GAME #{gameId}
@@ -192,6 +213,7 @@ export default function BattleView({
         <div className={`turn-indicator ${isMyTurn ? "my-turn" : "enemy-turn"}`}>
           {activeAbility === "sonar" ? "📡 SELECT SONAR TARGET"
             : activeAbility === "barrage" ? "💣 SELECT BARRAGE CENTER"
+            : activeAbility === "airstrike" ? "✈️ SELECT ROW TO BOMB"
             : isMyTurn ? "⚡ YOUR TURN — FIRE!" : "⏳ ENEMY TARGETING..."}
         </div>
       </div>
@@ -248,6 +270,17 @@ export default function BattleView({
                     onClick={() => {
                       if (ab.type === "emp") {
                         handleEmp();
+                      } else if (ab.type === "recon" && onUseRecon) {
+                        Sound.encrypt();
+                        onUseRecon();
+                        setLog((prev) => [...prev, {
+                          id: logId++,
+                          text: "RECON DRONE deployed — scanning enemy fleet",
+                          type: "ability" as const,
+                          time: now(),
+                        }].slice(-40));
+                      } else if (ab.type === "airstrike") {
+                        setActiveAbility(isActive ? null : "airstrike");
                       } else {
                         setActiveAbility(isActive ? null : ab.type as "sonar" | "barrage");
                       }
