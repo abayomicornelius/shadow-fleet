@@ -24,7 +24,7 @@ export default function FHEVisual({ active, width = 320, height = 80 }: Props) {
     let animId: number;
 
     function draw() {
-      ctx.fillStyle = "rgba(2, 10, 20, 0.15)";
+      ctx.fillStyle = "rgba(10, 12, 16, 0.15)";
       ctx.fillRect(0, 0, width, height);
 
       ctx.font = "9px JetBrains Mono, monospace";
@@ -34,11 +34,11 @@ export default function FHEVisual({ active, width = 320, height = 80 }: Props) {
           const char = chars[Math.floor(Math.random() * chars.length)];
           const y = drops[i] * 10;
 
-          ctx.fillStyle = `rgba(6, 214, 224, ${0.7 + Math.random() * 0.3})`;
+          ctx.fillStyle = `rgba(61, 155, 143, ${0.7 + Math.random() * 0.3})`;
           ctx.fillText(char, i * 10, y);
 
           if (y > 10) {
-            ctx.fillStyle = `rgba(6, 214, 224, 0.2)`;
+            ctx.fillStyle = `rgba(61, 155, 143, 0.2)`;
             ctx.fillText(chars[Math.floor(Math.random() * chars.length)], i * 10, y - 10);
           }
         }

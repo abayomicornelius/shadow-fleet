@@ -34,14 +34,14 @@ export default function OceanBackground() {
       const h = canvas!.height;
       time += 0.008;
 
-      ctx.fillStyle = "#020a14";
+      ctx.fillStyle = "#0a0c10";
       ctx.fillRect(0, 0, w, h);
 
       // Deep ocean gradient
       const grad = ctx.createRadialGradient(w * 0.5, h * 0.6, 0, w * 0.5, h * 0.6, Math.max(w, h) * 0.8);
-      grad.addColorStop(0, "rgba(4, 30, 60, 0.4)");
-      grad.addColorStop(0.5, "rgba(2, 15, 35, 0.3)");
-      grad.addColorStop(1, "rgba(2, 10, 20, 0)");
+      grad.addColorStop(0, "rgba(15, 25, 35, 0.4)");
+      grad.addColorStop(0.5, "rgba(10, 15, 22, 0.3)");
+      grad.addColorStop(1, "rgba(10, 12, 16, 0)");
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, w, h);
 
@@ -50,7 +50,7 @@ export default function OceanBackground() {
       for (let i = 0; i < 5; i++) {
         const x = w * (0.2 + i * 0.15) + Math.sin(time + i) * 30;
         const rayGrad = ctx.createLinearGradient(x, 0, x + 60, h);
-        rayGrad.addColorStop(0, `rgba(6, 182, 212, ${0.015 + Math.sin(time * 0.5 + i) * 0.008})`);
+        rayGrad.addColorStop(0, `rgba(201, 168, 76, ${0.01 + Math.sin(time * 0.5 + i) * 0.005})`);
         rayGrad.addColorStop(1, "transparent");
         ctx.fillStyle = rayGrad;
         ctx.beginPath();
@@ -73,7 +73,7 @@ export default function OceanBackground() {
 
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(6, 182, 212, ${p.alpha + Math.sin(time * 3 + p.x) * 0.05})`;
+        ctx.fillStyle = `rgba(61, 155, 143, ${p.alpha + Math.sin(time * 3 + p.x) * 0.04})`;
         ctx.fill();
       }
 
@@ -90,7 +90,7 @@ export default function OceanBackground() {
         }
         ctx.lineTo(w, 0);
         ctx.closePath();
-        ctx.fillStyle = `rgba(6, 214, 224, ${0.5 + i * 0.15})`;
+        ctx.fillStyle = `rgba(61, 155, 143, ${0.4 + i * 0.1})`;
         ctx.fill();
       }
       ctx.restore();
