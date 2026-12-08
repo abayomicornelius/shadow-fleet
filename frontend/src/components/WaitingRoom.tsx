@@ -22,7 +22,7 @@ export default function WaitingRoom({ gameId, phase, opponentJoined, opponentPla
         width: "80px",
         height: "80px",
         borderRadius: "50%",
-        border: "2px solid var(--cyan-dim)",
+        border: "2px solid var(--brass-dim)",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
@@ -39,8 +39,8 @@ export default function WaitingRoom({ gameId, phase, opponentJoined, opponentPla
           width: "12px",
           height: "12px",
           borderRadius: "50%",
-          background: "var(--cyan)",
-          boxShadow: "0 0 12px var(--cyan-glow)",
+          background: "var(--teal)",
+          boxShadow: "0 0 10px var(--teal-glow)",
           animation: "blink 1.5s infinite",
         }} />
       </div>
@@ -75,8 +75,8 @@ export default function WaitingRoom({ gameId, phase, opponentJoined, opponentPla
           fontFamily: "var(--font-mono)",
           fontSize: "2rem",
           fontWeight: 700,
-          color: "var(--cyan)",
-          textShadow: "0 0 15px var(--cyan-glow)",
+          color: "var(--teal)",
+          textShadow: "0 0 12px var(--teal-glow)",
         }}>
           #{gameId}
         </span>

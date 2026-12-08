@@ -41,13 +41,20 @@ export default function GameOver({ game, gameId, myAddress, onNewGame }: Props) 
         height: "300px",
         borderRadius: "50%",
         background: iWon
-          ? "radial-gradient(circle, rgba(0, 230, 118, 0.08), transparent 70%)"
-          : "radial-gradient(circle, rgba(255, 59, 59, 0.08), transparent 70%)",
+          ? "radial-gradient(circle, rgba(91, 154, 91, 0.06), transparent 70%)"
+          : "radial-gradient(circle, rgba(196, 69, 54, 0.06), transparent 70%)",
         pointerEvents: "none",
       }} />
 
-      <div style={{ fontSize: "5rem", marginBottom: "1rem" }}>
-        {iWon ? "🏆" : "💀"}
+      <div style={{
+        fontFamily: "var(--font-mono)",
+        fontSize: "1rem",
+        letterSpacing: "0.15em",
+        color: iWon ? "var(--green)" : "var(--red)",
+        marginBottom: "1rem",
+        opacity: 0.6,
+      }}>
+        {iWon ? "///VICTORY///" : "///DEFEAT///"}
       </div>
 
       <h2 className="title-glitch" data-text={iWon ? "VICTORY" : "DEFEAT"} style={{
@@ -88,7 +95,7 @@ export default function GameOver({ game, gameId, myAddress, onNewGame }: Props) 
         alignItems: "center",
       }}>
         <div className="hud-stat">
-          <span className="hud-stat-label" style={{ color: "var(--cyan)" }}>YOUR HITS</span>
+          <span className="hud-stat-label" style={{ color: "var(--teal)" }}>YOUR HITS</span>
           <span className="hud-stat-value" style={{
             color: iWon ? "var(--green)" : "var(--text-primary)",
           }}>
@@ -97,7 +104,7 @@ export default function GameOver({ game, gameId, myAddress, onNewGame }: Props) 
           <div className="hud-bar" style={{ width: "60px" }}>
             <div className="hud-bar-fill" style={{
               width: `${(myHits / SHIPS_PER_PLAYER) * 100}%`,
-              background: "var(--cyan)",
+              background: "var(--teal)",
             }} />
           </div>
         </div>
@@ -131,7 +138,7 @@ export default function GameOver({ game, gameId, myAddress, onNewGame }: Props) 
         className="btn btn-primary btn-lg"
         onClick={() => { Sound.gameStart(); onNewGame(); }}
       >
-        ⚓ NEW ENGAGEMENT
+        NEW ENGAGEMENT
       </button>
 
       <p style={{

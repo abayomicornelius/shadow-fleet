@@ -101,41 +101,41 @@ export interface CampaignState {
 // ── Abilities ────────────────────────────────────────────────────────
 
 const ABILITY_DEFS: Omit<Ability, "uses">[] = [
-  { type: "sonar", name: "Sonar Ping", desc: "Reveals ship count in a 3×3 zone", icon: "📡", maxUses: 2, unlockRound: 1 },
-  { type: "barrage", name: "Torpedo Barrage", desc: "Fire at a cell + 4 neighbors", icon: "💣", maxUses: 1, unlockRound: 3 },
-  { type: "emp", name: "EMP Shield", desc: "Enemy's next shot guaranteed miss", icon: "🛡️", maxUses: 1, unlockRound: 5 },
-  { type: "recon", name: "Recon Drone", desc: "Reveals one enemy ship position", icon: "🛩️", maxUses: 1, unlockRound: 8 },
-  { type: "airstrike", name: "Air Strike", desc: "Bomb an entire row (5 cells)", icon: "✈️", maxUses: 1, unlockRound: 12 },
+  { type: "sonar", name: "Sonar Ping", desc: "Reveals ship count in a 3x3 zone", icon: "[SN]", maxUses: 2, unlockRound: 1 },
+  { type: "barrage", name: "Torpedo Barrage", desc: "Fire at a cell + 4 neighbors", icon: "[BG]", maxUses: 1, unlockRound: 3 },
+  { type: "emp", name: "EMP Shield", desc: "Enemy's next shot guaranteed miss", icon: "[EM]", maxUses: 1, unlockRound: 5 },
+  { type: "recon", name: "Recon Drone", desc: "Reveals one enemy ship position", icon: "[RC]", maxUses: 1, unlockRound: 8 },
+  { type: "airstrike", name: "Air Strike", desc: "Bomb an entire row (5 cells)", icon: "[AS]", maxUses: 1, unlockRound: 12 },
 ];
 
 // ── Modifiers ────────────────────────────────────────────────────────
 
 const MODIFIER_POOL: RoundModifier[] = [
-  { id: "rough_seas", name: "Rough Seas", desc: "15% chance your shots drift to an adjacent cell", icon: "🌊" },
-  { id: "dense_fog", name: "Dense Fog", desc: "Sonar Ping is jammed this round", icon: "🌫️" },
-  { id: "intel_leak", name: "Intel Leak", desc: "AI knows one of your ship positions", icon: "🕵️" },
-  { id: "double_salvo", name: "Double Salvo", desc: "AI fires twice per turn", icon: "⚡" },
-  { id: "armored_fleet", name: "Armored Fleet", desc: "AI has +1 extra ship", icon: "🛡️" },
-  { id: "ghost_signal", name: "Ghost Signal", desc: "Sonar returns +1 false contact", icon: "👻" },
-  { id: "rapid_fire", name: "Rapid Fire", desc: "Both sides fire 2 shots per turn", icon: "🔥" },
-  { id: "minefield", name: "Minefield", desc: "3 hidden mines cost you a turn", icon: "💥" },
+  { id: "rough_seas", name: "Rough Seas", desc: "15% chance your shots drift to an adjacent cell", icon: "~" },
+  { id: "dense_fog", name: "Dense Fog", desc: "Sonar Ping is jammed this round", icon: "%" },
+  { id: "intel_leak", name: "Intel Leak", desc: "AI knows one of your ship positions", icon: "!" },
+  { id: "double_salvo", name: "Double Salvo", desc: "AI fires twice per turn", icon: ">>" },
+  { id: "armored_fleet", name: "Armored Fleet", desc: "AI has +1 extra ship", icon: "+" },
+  { id: "ghost_signal", name: "Ghost Signal", desc: "Sonar returns +1 false contact", icon: "?" },
+  { id: "rapid_fire", name: "Rapid Fire", desc: "Both sides fire 2 shots per turn", icon: "##" },
+  { id: "minefield", name: "Minefield", desc: "3 hidden mines cost you a turn", icon: "*" },
 ];
 
 // ── Tactical Upgrades (roguelike picks) ──────────────────────────────
 
 const UPGRADE_POOL: Omit<TacticalUpgrade, "stacks">[] = [
-  { id: "sharp_eye", name: "Sharp Eye", desc: "+15% accuracy bonus to score each round", icon: "🎯" },
-  { id: "armor_plating", name: "Armor Plating", desc: "AI's first hit each round is negated", icon: "🛡️" },
-  { id: "extended_sonar", name: "Extended Sonar", desc: "Sonar scans 5×5 area instead of 3×3", icon: "📡" },
-  { id: "rapid_reload", name: "Rapid Reload", desc: "+1 Torpedo Barrage use per round", icon: "🔄" },
-  { id: "ghost_fleet", name: "Ghost Fleet", desc: "Deploy 2 decoy cells that waste AI shots", icon: "👻" },
-  { id: "repair_drone", name: "Repair Drone", desc: "Negate 1 hit of damage per round", icon: "🔧" },
-  { id: "chain_reaction", name: "Chain Reaction", desc: "Hits have 25% chance to splash an adjacent cell", icon: "💥" },
-  { id: "double_intel", name: "Double Intel", desc: "+1 Recon Drone use per round", icon: "🛩️" },
-  { id: "reinforcements", name: "Reinforcements", desc: "You place 6 ships instead of 5", icon: "⚓" },
-  { id: "combo_master", name: "Combo Master", desc: "Combo starts at ×2 instead of ×1", icon: "🔥" },
-  { id: "time_warp", name: "Time Warp", desc: "Every 3rd shot, fire again for free", icon: "⏰" },
-  { id: "bounty_hunter", name: "Bounty Hunter", desc: "+200 score per ship sunk", icon: "💰" },
+  { id: "sharp_eye", name: "Sharp Eye", desc: "+15% accuracy bonus to score each round", icon: "(+)" },
+  { id: "armor_plating", name: "Armor Plating", desc: "AI's first hit each round is negated", icon: "[=]" },
+  { id: "extended_sonar", name: "Extended Sonar", desc: "Sonar scans 5x5 area instead of 3x3", icon: "(((" },
+  { id: "rapid_reload", name: "Rapid Reload", desc: "+1 Torpedo Barrage use per round", icon: "<<>" },
+  { id: "ghost_fleet", name: "Ghost Fleet", desc: "Deploy 2 decoy cells that waste AI shots", icon: ":::" },
+  { id: "repair_drone", name: "Repair Drone", desc: "Negate 1 hit of damage per round", icon: "[+]" },
+  { id: "chain_reaction", name: "Chain Reaction", desc: "Hits have 25% chance to splash an adjacent cell", icon: ">>>" },
+  { id: "double_intel", name: "Double Intel", desc: "+1 Recon Drone use per round", icon: "<=>" },
+  { id: "reinforcements", name: "Reinforcements", desc: "You place 6 ships instead of 5", icon: "+++" },
+  { id: "combo_master", name: "Combo Master", desc: "Combo starts at x2 instead of x1", icon: "x2!" },
+  { id: "time_warp", name: "Time Warp", desc: "Every 3rd shot, fire again for free", icon: "<T>" },
+  { id: "bounty_hunter", name: "Bounty Hunter", desc: "+200 score per ship sunk", icon: "[$]" },
 ];
 
 // ── Boss Rounds ──────────────────────────────────────────────────────
@@ -144,10 +144,10 @@ function getBossInfo(round: number): BossInfo | null {
   if (round % 5 !== 0) return null;
   const tier = round / 5;
   const bosses: BossInfo[] = [
-    { name: "DREADNOUGHT", title: "The Dreadnought", desc: "7 ships, AI fires twice", icon: "🚢" },
-    { name: "TWIN ADMIRALS", title: "Twin Admirals", desc: "AI fires 3 times per turn, 6 ships", icon: "👥" },
-    { name: "THE PHANTOM", title: "The Phantom", desc: "AI relocates 1 ship every 4 of your shots", icon: "👻" },
-    { name: "LEVIATHAN", title: "The Leviathan", desc: "8 ships, fires twice, knows 2 of your positions", icon: "🐙" },
+    { name: "DREADNOUGHT", title: "The Dreadnought", desc: "7 ships, AI fires twice", icon: "[DN]" },
+    { name: "TWIN ADMIRALS", title: "Twin Admirals", desc: "AI fires 3 times per turn, 6 ships", icon: "[TA]" },
+    { name: "THE PHANTOM", title: "The Phantom", desc: "AI relocates 1 ship every 4 of your shots", icon: "[PH]" },
+    { name: "LEVIATHAN", title: "The Leviathan", desc: "8 ships, fires twice, knows 2 of your positions", icon: "[LV]" },
   ];
   return bosses[Math.min(tier - 1, bosses.length - 1)];
 }
@@ -155,11 +155,11 @@ function getBossInfo(round: number): BossInfo | null {
 // ── Power-ups ────────────────────────────────────────────────────────
 
 const POWERUP_DEFS = [
-  { type: "extra_shot" as const, name: "Extra Shot", icon: "⚡" },
-  { type: "reveal_col" as const, name: "Column Scan", icon: "📊" },
-  { type: "shield" as const, name: "Emergency Shield", icon: "🛡️" },
-  { type: "score_boost" as const, name: "Score Boost", icon: "💰" },
-  { type: "repair" as const, name: "Repair Kit", icon: "🔧" },
+  { type: "extra_shot" as const, name: "Extra Shot", icon: ">>" },
+  { type: "reveal_col" as const, name: "Column Scan", icon: "||" },
+  { type: "shield" as const, name: "Emergency Shield", icon: "[=]" },
+  { type: "score_boost" as const, name: "Score Boost", icon: "$$" },
+  { type: "repair" as const, name: "Repair Kit", icon: "[+]" },
 ];
 
 // ── AI Comms ─────────────────────────────────────────────────────────

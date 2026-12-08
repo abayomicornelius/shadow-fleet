@@ -44,24 +44,28 @@ export default function PassDevice({ targetPlayer, context, lastShotResult, onRe
         width: "120px",
         height: "120px",
         borderRadius: "50%",
-        background: "radial-gradient(circle, rgba(240, 160, 48, 0.1), transparent 70%)",
-        border: "2px solid rgba(240, 160, 48, 0.3)",
+        background: "radial-gradient(circle, rgba(201, 168, 76, 0.08), transparent 70%)",
+        border: "2px solid rgba(201, 168, 76, 0.2)",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
         marginBottom: "2rem",
-        fontSize: "3rem",
+        fontFamily: "var(--font-mono)",
+        fontSize: "0.85rem",
+        fontWeight: 700,
+        letterSpacing: "0.1em",
+        color: "var(--brass)",
         animation: "pulse 2s ease-in-out infinite",
       }}>
-        {context === "place" ? "🔐" : "🔄"}
+        {context === "place" ? "ENCRYPT" : "ROTATE"}
       </div>
 
       <h2 style={{
         fontFamily: "var(--font-mono)",
         fontSize: "1.8rem",
         fontWeight: 700,
-        color: "var(--amber)",
-        textShadow: "0 0 20px var(--amber-glow)",
+        color: "var(--brass)",
+        textShadow: "0 0 15px var(--brass-glow)",
         letterSpacing: "0.08em",
         marginBottom: "0.5rem",
       }}>
@@ -72,8 +76,8 @@ export default function PassDevice({ targetPlayer, context, lastShotResult, onRe
         fontFamily: "var(--font-mono)",
         fontSize: "2.5rem",
         fontWeight: 700,
-        color: targetPlayer === 1 ? "var(--cyan)" : "var(--green)",
-        textShadow: `0 0 25px ${targetPlayer === 1 ? "var(--cyan-glow)" : "var(--green-glow)"}`,
+        color: targetPlayer === 1 ? "var(--teal)" : "var(--green)",
+        textShadow: `0 0 20px ${targetPlayer === 1 ? "var(--teal-glow)" : "rgba(91, 154, 91, 0.3)"}`,
         letterSpacing: "0.1em",
         marginBottom: "1.5rem",
       }}>
@@ -105,7 +109,7 @@ export default function PassDevice({ targetPlayer, context, lastShotResult, onRe
             fontSize: "0.75rem",
             color: lastShotResult.isHit ? "var(--green)" : "var(--text-muted)",
           }}>
-            Player {lastShotResult.player}'s shot: {lastShotResult.isHit ? "💥 HIT" : "〰 MISS"}
+            Player {lastShotResult.player}'s shot: {lastShotResult.isHit ? ">> HIT" : "-- MISS"}
           </span>
         </div>
       )}
@@ -125,7 +129,7 @@ export default function PassDevice({ targetPlayer, context, lastShotResult, onRe
           letterSpacing: "0.12em",
           marginBottom: "0.4rem",
         }}>
-          ⚠ CLASSIFIED
+          CLASSIFIED
         </div>
         <p style={{
           fontSize: "0.78rem",
@@ -146,15 +150,15 @@ export default function PassDevice({ targetPlayer, context, lastShotResult, onRe
           }}
           style={{ minWidth: "240px" }}
         >
-          🎯 PLAYER {targetPlayer} — I'M READY
+          PLAYER {targetPlayer} — I'M READY
         </button>
       ) : (
         <div style={{
           fontFamily: "var(--font-mono)",
           fontSize: "4rem",
           fontWeight: 700,
-          color: "var(--cyan)",
-          textShadow: "0 0 30px var(--cyan-glow)",
+          color: "var(--teal)",
+          textShadow: "0 0 25px var(--teal-glow)",
           animation: "pulse 0.6s ease-in-out infinite",
         }}>
           {countdown}

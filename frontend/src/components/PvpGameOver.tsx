@@ -40,15 +40,13 @@ export default function PvpGameOver({ winner, stats, onRematch, onBackToMenu }: 
       maxWidth: "600px",
       margin: "0 auto",
     }}>
-      <div style={{ fontSize: "4rem", marginBottom: "0.5rem" }}>⚓</div>
-
       <h2 className="title-glitch" data-text={`PLAYER ${winner} WINS`} style={{
         fontFamily: "var(--font-mono)",
         fontSize: "2rem",
         fontWeight: 700,
         letterSpacing: "0.08em",
-        color: winner === 1 ? "var(--cyan)" : "var(--green)",
-        textShadow: `0 0 25px ${winner === 1 ? "var(--cyan-glow)" : "var(--green-glow)"}`,
+        color: winner === 1 ? "var(--teal)" : "var(--green)",
+        textShadow: `0 0 20px ${winner === 1 ? "var(--teal-glow)" : "rgba(91, 154, 91, 0.3)"}`,
         marginBottom: "0.5rem",
       }}>
         PLAYER {winner} WINS
@@ -72,7 +70,7 @@ export default function PvpGameOver({ winner, stats, onRematch, onBackToMenu }: 
 
         <div style={{ display: "grid", gridTemplateColumns: "1fr auto 1fr", gap: "0.5rem", alignItems: "center" }}>
           {/* Headers */}
-          <StatLabel color="var(--cyan)">PLAYER 1</StatLabel>
+          <StatLabel color="var(--teal)">PLAYER 1</StatLabel>
           <div />
           <StatLabel color="var(--green)">PLAYER 2</StatLabel>
 
@@ -95,10 +93,10 @@ export default function PvpGameOver({ winner, stats, onRematch, onBackToMenu }: 
 
       <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap", justifyContent: "center" }}>
         <button className="btn btn-primary btn-lg" onClick={() => { Sound.gameStart(); onRematch(); }}>
-          ⚔️ REMATCH
+          REMATCH
         </button>
         <button className="btn btn-secondary" onClick={onBackToMenu}>
-          ⚓ MENU
+          MENU
         </button>
       </div>
     </div>
@@ -142,7 +140,7 @@ function StatVal({ value, winner }: { value: number | string; winner: boolean })
       fontFamily: "var(--font-mono)",
       fontSize: "1.3rem",
       fontWeight: 700,
-      color: winner ? "var(--amber)" : "var(--text-primary)",
+      color: winner ? "var(--brass)" : "var(--text-primary)",
       textAlign: "center",
     }}>
       {value}

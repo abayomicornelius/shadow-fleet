@@ -51,7 +51,7 @@ export default function BattleView({
       { id: logId++, text: `Round ${campaign?.round || 1} — battle stations`, type: "system", time: now() },
     ];
     if (campaign?.isBossRound && campaign.bossInfo) {
-      entries.push({ id: logId++, text: `⚠ BOSS: ${campaign.bossInfo.title} — ${campaign.bossInfo.desc}`, type: "system", time: now() });
+      entries.push({ id: logId++, text: `BOSS: ${campaign.bossInfo.title} — ${campaign.bossInfo.desc}`, type: "system", time: now() });
     }
     if (campaign?.modifier) {
       entries.push({ id: logId++, text: `${campaign.modifier.icon} ${campaign.modifier.name}: ${campaign.modifier.desc}`, type: "system", time: now() });
@@ -199,12 +199,12 @@ export default function BattleView({
           letterSpacing: "0.12em",
           padding: "0.4rem",
           marginBottom: "0.5rem",
-          border: "1px solid rgba(240, 80, 80, 0.3)",
+          border: "1px solid rgba(196, 69, 54, 0.25)",
           borderRadius: "0.4rem",
-          background: "rgba(240, 80, 80, 0.05)",
+          background: "rgba(196, 69, 54, 0.04)",
           animation: "pulse 2s ease-in-out infinite",
         }}>
-          {campaign.bossInfo.icon} BOSS: {campaign.bossInfo.title} — {campaign.bossInfo.desc}
+          BOSS: {campaign.bossInfo.title} — {campaign.bossInfo.desc}
         </div>
       )}
 
@@ -215,26 +215,26 @@ export default function BattleView({
             <span className="badge badge-amber" style={{ fontSize: "0.6rem" }}>
               R{campaign.round} · {campaign.rank}
             </span>
-            <span className="badge badge-cyan" style={{ fontSize: "0.6rem" }}>
+            <span className="badge badge-teal" style={{ fontSize: "0.6rem" }}>
               {campaign.difficulty}
             </span>
             {campaign.modifier && (
-              <span className="badge" style={{ fontSize: "0.55rem", border: "1px solid rgba(240, 160, 48, 0.4)", color: "var(--amber)", background: "rgba(240, 160, 48, 0.08)" }}>
+              <span className="badge" style={{ fontSize: "0.55rem", border: "1px solid rgba(201, 168, 76, 0.3)", color: "var(--brass)", background: "rgba(201, 168, 76, 0.05)" }}>
                 {campaign.modifier.icon} {campaign.modifier.name}
               </span>
             )}
             {campaign.winStreak >= 3 && (
-              <span className="badge" style={{ fontSize: "0.55rem", border: "1px solid rgba(100, 220, 100, 0.4)", color: "var(--green)", background: "rgba(100, 220, 100, 0.08)" }}>
-                🔥 {campaign.winStreak}×
+              <span className="badge" style={{ fontSize: "0.55rem", border: "1px solid rgba(91, 154, 91, 0.3)", color: "var(--green)", background: "rgba(91, 154, 91, 0.05)" }}>
+                {campaign.winStreak}x STREAK
               </span>
             )}
           </>
         )}
         <div className={`turn-indicator ${isMyTurn ? "my-turn" : "enemy-turn"}`}>
-          {activeAbility === "sonar" ? "📡 SELECT SONAR TARGET"
-            : activeAbility === "barrage" ? "💣 SELECT BARRAGE CENTER"
-            : activeAbility === "airstrike" ? "✈️ SELECT ROW TO BOMB"
-            : isMyTurn ? "⚡ YOUR TURN — FIRE!" : "⏳ ENEMY TARGETING..."}
+          {activeAbility === "sonar" ? "SELECT SONAR TARGET"
+            : activeAbility === "barrage" ? "SELECT BARRAGE CENTER"
+            : activeAbility === "airstrike" ? "SELECT ROW TO BOMB"
+            : isMyTurn ? "YOUR TURN — FIRE" : "ENEMY TARGETING..."}
         </div>
       </div>
 
@@ -243,12 +243,12 @@ export default function BattleView({
         {/* My hits */}
         <div className="panel" style={{ padding: "0.5rem 0.75rem", minWidth: "100px" }}>
           <div className="hud-stat">
-            <span className="hud-stat-label" style={{ color: "var(--cyan)" }}>YOUR HITS</span>
+            <span className="hud-stat-label" style={{ color: "var(--teal)" }}>YOUR HITS</span>
             <span className="hud-stat-value" style={{ color: myHits >= shipTarget ? "var(--green)" : "var(--text-primary)", fontSize: "1.3rem" }}>
               {myHits}<span style={{ fontSize: "0.7rem", color: "var(--text-muted)" }}>/{shipTarget}</span>
             </span>
             <div className="hud-bar">
-              <div className="hud-bar-fill" style={{ width: `${(myHits / shipTarget) * 100}%`, background: "linear-gradient(90deg, var(--cyan), var(--green))", boxShadow: "0 0 8px var(--cyan-glow)" }} />
+              <div className="hud-bar-fill" style={{ width: `${(myHits / shipTarget) * 100}%`, background: "linear-gradient(90deg, var(--teal), var(--green))", boxShadow: "0 0 6px var(--teal-glow)" }} />
             </div>
           </div>
         </div>
@@ -259,19 +259,19 @@ export default function BattleView({
             padding: "0.5rem 0.75rem",
             minWidth: "70px",
             textAlign: "center",
-            border: comboFlash ? "1px solid var(--amber)" : undefined,
-            boxShadow: comboFlash ? "0 0 15px var(--amber-glow)" : undefined,
+            border: comboFlash ? "1px solid var(--brass)" : undefined,
+            boxShadow: comboFlash ? "0 0 12px var(--brass-glow)" : undefined,
             transition: "all 0.3s",
           }}>
-            <div style={{ fontFamily: "var(--font-mono)", fontSize: "0.5rem", color: "var(--amber)", letterSpacing: "0.1em" }}>COMBO</div>
+            <div style={{ fontFamily: "var(--font-mono)", fontSize: "0.5rem", color: "var(--brass)", letterSpacing: "0.1em" }}>COMBO</div>
             <div style={{
               fontFamily: "var(--font-mono)",
               fontSize: campaign.combo >= 5 ? "1.6rem" : "1.3rem",
               fontWeight: 700,
-              color: campaign.combo >= 5 ? "var(--red)" : campaign.combo >= 3 ? "var(--amber)" : "var(--text-primary)",
-              textShadow: campaign.combo >= 3 ? `0 0 12px ${campaign.combo >= 5 ? "var(--red-glow)" : "var(--amber-glow)"}` : "none",
+              color: campaign.combo >= 5 ? "var(--red)" : campaign.combo >= 3 ? "var(--brass)" : "var(--text-primary)",
+              textShadow: campaign.combo >= 3 ? `0 0 10px ${campaign.combo >= 5 ? "rgba(196, 69, 54, 0.4)" : "var(--brass-glow)"}` : "none",
             }}>
-              ×{campaign.combo}
+              x{campaign.combo}
             </div>
           </div>
         )}
@@ -279,7 +279,7 @@ export default function BattleView({
         {/* Abilities */}
         {abilities.length > 0 && (
           <div className="panel" style={{ padding: "0.5rem 0.75rem" }}>
-            <div style={{ fontFamily: "var(--font-mono)", fontSize: "0.5rem", color: "var(--amber)", letterSpacing: "0.1em", marginBottom: "0.3rem", textAlign: "center" }}>
+            <div style={{ fontFamily: "var(--font-mono)", fontSize: "0.5rem", color: "var(--brass)", letterSpacing: "0.1em", marginBottom: "0.3rem", textAlign: "center" }}>
               ABILITIES
             </div>
             <div style={{ display: "flex", gap: "0.35rem" }}>
@@ -302,15 +302,15 @@ export default function BattleView({
                     style={{
                       display: "flex", flexDirection: "column", alignItems: "center", gap: "0.1rem",
                       padding: "0.25rem 0.4rem", borderRadius: "0.4rem",
-                      border: `1px solid ${isActive ? "var(--amber)" : "var(--border)"}`,
-                      background: isActive ? "rgba(240, 160, 48, 0.12)" : "rgba(5, 20, 40, 0.5)",
+                      border: `1px solid ${isActive ? "var(--brass)" : "var(--border)"}`,
+                      background: isActive ? "rgba(201, 168, 76, 0.08)" : "rgba(14, 17, 22, 0.6)",
                       color: canUse ? "var(--text-primary)" : "var(--text-muted)",
                       cursor: canUse ? "pointer" : "not-allowed",
                       opacity: canUse ? 1 : 0.4, transition: "all 0.2s", minWidth: "44px",
-                      boxShadow: isActive ? "0 0 10px var(--amber-glow)" : "none",
+                      boxShadow: isActive ? "0 0 8px var(--brass-glow)" : "none",
                     }}
                   >
-                    <span style={{ fontSize: "0.9rem" }}>{ab.icon}</span>
+                    <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.65rem", fontWeight: 700, letterSpacing: "0.05em" }}>{ab.icon}</span>
                     <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.45rem", letterSpacing: "0.05em" }}>{ab.uses}/{ab.maxUses}</span>
                   </button>
                 );
@@ -327,7 +327,7 @@ export default function BattleView({
               {opponentHits}<span style={{ fontSize: "0.7rem", color: "var(--text-muted)" }}>/{myShipCount}</span>
             </span>
             <div className="hud-bar">
-              <div className="hud-bar-fill" style={{ width: `${(opponentHits / myShipCount) * 100}%`, background: "linear-gradient(90deg, var(--amber), var(--red))", boxShadow: "0 0 8px var(--red-glow)" }} />
+              <div className="hud-bar-fill" style={{ width: `${(opponentHits / myShipCount) * 100}%`, background: "linear-gradient(90deg, var(--brass), var(--red))", boxShadow: "0 0 6px rgba(196, 69, 54, 0.3)" }} />
             </div>
           </div>
         </div>
@@ -337,12 +337,12 @@ export default function BattleView({
       {campaign && campaign.upgrades.length > 0 && (
         <div style={{ display: "flex", gap: "0.3rem", justifyContent: "center", marginBottom: "0.5rem", flexWrap: "wrap" }}>
           {campaign.upgrades.map((u) => (
-            <span key={u.id} title={`${u.name}: ${u.desc}${u.stacks > 1 ? ` (×${u.stacks})` : ""}`} style={{
+            <span key={u.id} title={`${u.name}: ${u.desc}${u.stacks > 1 ? ` (x${u.stacks})` : ""}`} style={{
               fontFamily: "var(--font-mono)", fontSize: "0.55rem", padding: "0.15rem 0.4rem",
-              borderRadius: "0.25rem", background: "rgba(6, 214, 224, 0.06)",
-              border: "1px solid rgba(6, 214, 224, 0.15)", color: "var(--text-muted)",
+              borderRadius: "0.25rem", background: "rgba(61, 155, 143, 0.04)",
+              border: "1px solid rgba(61, 155, 143, 0.12)", color: "var(--text-muted)",
             }}>
-              {u.icon} {u.name}{u.stacks > 1 ? ` ×${u.stacks}` : ""}
+              {u.name}{u.stacks > 1 ? ` x${u.stacks}` : ""}
             </span>
           ))}
         </div>
@@ -355,23 +355,23 @@ export default function BattleView({
       </div>
 
       {firing && (
-        <div style={{ textAlign: "center", padding: "0.4rem", color: "var(--amber)", fontFamily: "var(--font-mono)", fontSize: "0.75rem", letterSpacing: "0.05em", animation: "blink 1s infinite" }}>
-          ● COMPUTING HIT ON ENCRYPTED GRID...
+        <div style={{ textAlign: "center", padding: "0.4rem", color: "var(--brass)", fontFamily: "var(--font-mono)", fontSize: "0.72rem", letterSpacing: "0.06em", animation: "blink 1s infinite" }}>
+          COMPUTING HIT ON ENCRYPTED GRID...
         </div>
       )}
 
       {/* Shield indicator */}
       {campaign?.shieldActive && (
-        <div style={{ textAlign: "center", fontFamily: "var(--font-mono)", fontSize: "0.65rem", color: "var(--cyan)", marginBottom: "0.4rem" }}>
-          🛡️ EMERGENCY SHIELD ACTIVE — next hit blocked
+        <div style={{ textAlign: "center", fontFamily: "var(--font-mono)", fontSize: "0.65rem", color: "var(--teal)", marginBottom: "0.4rem" }}>
+          EMERGENCY SHIELD ACTIVE — next hit blocked
         </div>
       )}
 
       {/* Campaign score */}
       {campaign && (
         <div style={{ textAlign: "center", fontFamily: "var(--font-mono)", fontSize: "0.6rem", color: "var(--text-muted)", marginBottom: "0.4rem" }}>
-          SCORE: <span style={{ color: "var(--amber)" }}>{campaign.totalScore.toLocaleString()}</span>
-          {campaign.maxCombo > 0 && <span style={{ marginLeft: "1rem" }}>BEST COMBO: <span style={{ color: "var(--cyan)" }}>×{campaign.maxCombo}</span></span>}
+          SCORE: <span style={{ color: "var(--brass)" }}>{campaign.totalScore.toLocaleString()}</span>
+          {campaign.maxCombo > 0 && <span style={{ marginLeft: "1rem" }}>BEST COMBO: <span style={{ color: "var(--teal)" }}>x{campaign.maxCombo}</span></span>}
         </div>
       )}
 
@@ -381,16 +381,16 @@ export default function BattleView({
         <div className="activity-log" style={{ maxHeight: "130px" }}>
           {log.map((entry) => (
             <div key={entry.id} className={`log-entry ${entry.type}`} style={
-              entry.type === "ability" ? { color: "var(--amber)" }
+              entry.type === "ability" ? { color: "var(--brass)" }
               : entry.type === "powerup" ? { color: "var(--green)" }
-              : entry.type === "ai_comm" ? { color: "var(--red)", fontStyle: "italic", opacity: 0.8 }
+              : entry.type === "ai_comm" ? { color: "var(--red)", fontStyle: "italic", opacity: 0.7 }
               : undefined
             }>
-              <span className="log-icon">
-                {entry.type === "hit" ? "💥" : entry.type === "miss" ? "〰" : entry.type === "ability" ? "⚡" : entry.type === "powerup" ? "🎁" : entry.type === "ai_comm" ? "📡" : "⟫"}
+              <span className="log-icon" style={{ fontFamily: "var(--font-mono)", fontSize: "0.6rem" }}>
+                {entry.type === "hit" ? ">>" : entry.type === "miss" ? "--" : entry.type === "ability" ? "++" : entry.type === "powerup" ? "**" : entry.type === "ai_comm" ? ">>" : "::"}
               </span>
               <span style={{ flex: 1 }}>{entry.text}</span>
-              <span style={{ color: "var(--text-muted)", fontSize: "0.55rem", opacity: 0.5 }}>{entry.time}</span>
+              <span style={{ color: "var(--text-muted)", fontSize: "0.55rem", opacity: 0.4 }}>{entry.time}</span>
             </div>
           ))}
           <div ref={logEndRef} />

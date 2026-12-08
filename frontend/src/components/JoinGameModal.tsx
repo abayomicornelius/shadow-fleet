@@ -13,7 +13,7 @@ export default function JoinGameModal({ onJoin, onClose, loading }: Props) {
     <div style={{
       position: "fixed",
       inset: 0,
-      background: "rgba(2, 10, 20, 0.9)",
+      background: "rgba(10, 12, 16, 0.9)",
       backdropFilter: "blur(8px)",
       display: "flex",
       alignItems: "center",
@@ -54,10 +54,10 @@ export default function JoinGameModal({ onJoin, onClose, loading }: Props) {
           style={{
             width: "100%",
             padding: "0.85rem 1rem",
-            background: "rgba(5, 20, 40, 0.8)",
+            background: "rgba(14, 17, 22, 0.8)",
             border: "1px solid var(--border)",
             borderRadius: "0.5rem",
-            color: "var(--cyan)",
+            color: "var(--teal)",
             fontFamily: "var(--font-mono)",
             fontSize: "1.5rem",
             textAlign: "center",
@@ -65,7 +65,7 @@ export default function JoinGameModal({ onJoin, onClose, loading }: Props) {
             outline: "none",
             transition: "border-color 0.2s",
           }}
-          onFocus={(e) => e.target.style.borderColor = "var(--cyan)"}
+          onFocus={(e) => e.target.style.borderColor = "var(--teal)"}
           onBlur={(e) => e.target.style.borderColor = "var(--border)"}
         />
 
@@ -79,7 +79,7 @@ export default function JoinGameModal({ onJoin, onClose, loading }: Props) {
             disabled={loading || !gameId}
             style={{ flex: 1 }}
           >
-            {loading ? "JOINING..." : "⚓ JOIN"}
+            {loading ? "JOINING..." : "JOIN"}
           </button>
         </div>
       </div>

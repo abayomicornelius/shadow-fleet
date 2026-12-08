@@ -62,8 +62,6 @@ export default function HighScores({ onClose, highlightScore }: Props) {
       maxWidth: "600px",
       margin: "0 auto",
     }}>
-      <div style={{ fontSize: "2.5rem", marginBottom: "0.5rem" }}>🏆</div>
-
       <h2 style={{
         fontFamily: "var(--font-mono)",
         fontSize: "1.4rem",
@@ -71,7 +69,7 @@ export default function HighScores({ onClose, highlightScore }: Props) {
         letterSpacing: "0.08em",
         marginBottom: "0.25rem",
       }}>
-        HIGH <span style={{ color: "var(--amber)" }}>SCORES</span>
+        HIGH <span style={{ color: "var(--brass)" }}>SCORES</span>
       </h2>
 
       <p style={{ color: "var(--text-muted)", fontSize: "0.75rem", fontFamily: "var(--font-mono)", marginBottom: "1.5rem" }}>
@@ -119,19 +117,19 @@ export default function HighScores({ onClose, highlightScore }: Props) {
                 padding: "0.5rem",
                 fontFamily: "var(--font-mono)",
                 fontSize: "0.7rem",
-                color: isHighlight ? "var(--amber)" : "var(--text-primary)",
+                color: isHighlight ? "var(--brass)" : "var(--text-primary)",
                 borderRadius: "0.3rem",
-                background: isHighlight ? "rgba(240, 160, 48, 0.08)" : i % 2 === 0 ? "rgba(5, 20, 40, 0.3)" : "transparent",
-                border: isHighlight ? "1px solid rgba(240, 160, 48, 0.3)" : "1px solid transparent",
+                background: isHighlight ? "rgba(201, 168, 76, 0.06)" : i % 2 === 0 ? "rgba(14, 17, 22, 0.4)" : "transparent",
+                border: isHighlight ? "1px solid rgba(201, 168, 76, 0.25)" : "1px solid transparent",
                 transition: "all 0.2s",
               }}>
-                <span style={{ color: i === 0 ? "var(--amber)" : i === 1 ? "var(--text-secondary)" : i === 2 ? "#cd7f32" : "var(--text-muted)", fontWeight: i < 3 ? 700 : 400 }}>
-                  {i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : `${i + 1}.`}
+                <span style={{ color: i === 0 ? "var(--brass)" : i === 1 ? "var(--text-secondary)" : i === 2 ? "#a0785a" : "var(--text-muted)", fontWeight: i < 3 ? 700 : 400 }}>
+                  {i === 0 ? "[1]" : i === 1 ? "[2]" : i === 2 ? "[3]" : `${i + 1}.`}
                 </span>
                 <span style={{ fontWeight: 700 }}>{s.score.toLocaleString()}</span>
                 <span>R{s.round}</span>
                 <span>{s.wins}W {s.losses}L</span>
-                <span style={{ color: "var(--green)" }}>🔥{s.bestStreak}</span>
+                <span style={{ color: "var(--green)" }}>{s.bestStreak}x</span>
                 <span style={{ fontSize: "0.55rem", color: "var(--text-muted)" }}>{s.date}</span>
               </div>
             );
@@ -140,7 +138,7 @@ export default function HighScores({ onClose, highlightScore }: Props) {
       )}
 
       <button className="btn btn-secondary" onClick={() => { Sound.click(); onClose(); }}>
-        ⚓ BACK TO MENU
+        BACK TO MENU
       </button>
     </div>
   );

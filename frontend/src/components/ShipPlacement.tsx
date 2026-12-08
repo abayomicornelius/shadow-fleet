@@ -44,7 +44,7 @@ export default function ShipPlacement({ onConfirm, loading }: Props) {
         marginBottom: "0.5rem",
         letterSpacing: "0.05em",
       }}>
-        ⚓ DEPLOY YOUR FLEET
+        DEPLOY YOUR FLEET
       </h2>
 
       <p style={{
@@ -74,10 +74,10 @@ export default function ShipPlacement({ onConfirm, loading }: Props) {
               height: "8px",
               borderRadius: "2px",
               background: i < selected.length
-                ? "var(--cyan)"
-                : "rgba(26, 48, 80, 0.5)",
+                ? "var(--teal)"
+                : "rgba(20, 24, 30, 0.5)",
               boxShadow: i < selected.length
-                ? "0 0 8px var(--cyan-glow)"
+                ? "0 0 6px var(--teal-glow)"
                 : "none",
               transition: "all 0.2s",
             }} />
@@ -115,7 +115,7 @@ export default function ShipPlacement({ onConfirm, loading }: Props) {
           }}
           disabled={loading || !ready}
         >
-          {loading ? "ENCRYPTING..." : "🔐 ENCRYPT & DEPLOY"}
+          {loading ? "ENCRYPTING..." : "ENCRYPT & DEPLOY"}
         </button>
       </div>
 
@@ -136,7 +136,7 @@ export default function ShipPlacement({ onConfirm, loading }: Props) {
           ENCRYPTION PROTOCOL
         </div>
         <p style={{ color: "var(--text-muted)", fontSize: "0.75rem", lineHeight: 1.6 }}>
-          Ship coordinates are encrypted client-side using <strong style={{ color: "var(--cyan)" }}>fhEVM</strong> before
+          Ship coordinates are encrypted client-side using <strong style={{ color: "var(--teal)" }}>fhEVM</strong> before
           on-chain submission. The encrypted values support homomorphic operations —
           hit detection runs entirely on ciphertext. No one, including validators, can see your grid.
         </p>

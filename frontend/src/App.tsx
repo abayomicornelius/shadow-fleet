@@ -84,7 +84,7 @@ export default function App() {
         toast.error("MetaMask not detected — install it or enable the extension");
         return;
       }
-      toast("Connecting wallet...", { icon: "⏳" });
+      toast("Connecting wallet...");
       const w = await connectWallet();
       setProvider(w.provider);
       setSigner(w.signer);
@@ -225,7 +225,7 @@ export default function App() {
   async function handlePlaceShips(positions: number[]) {
     if (IS_DEMO && demoRef.current) {
       setLoading(true);
-      toast("Encrypting ship positions with FHE...", { icon: "🔐" });
+      toast("Encrypting ship positions with FHE...");
       await new Promise((r) => setTimeout(r, 800));
       const g = demoRef.current.placeShips(positions);
       setMyShips(positions);
@@ -239,7 +239,7 @@ export default function App() {
     if (!contract || !gameId || !address) return;
     setLoading(true);
     try {
-      toast("Encrypting ship positions with FHE...", { icon: "🔐" });
+      toast("Encrypting ship positions with FHE...");
       const tx = await contract.placeShips(
         gameId,
         positions.map((p) => "0x" + p.toString(16).padStart(64, "0")),
@@ -268,14 +268,14 @@ export default function App() {
       if (playerShot?.isHit) {
         toast.success("DIRECT HIT — enemy vessel destroyed!");
       } else {
-        toast("Splash — no contact", { icon: "〰" });
+        toast("Splash -- no contact");
       }
 
       if (result.powerUp) {
-        toast.success(`${result.powerUp.icon} ${result.powerUp.name} collected!`);
+        toast.success(`${result.powerUp.name} collected!`);
       }
       if (result.chainHit !== null) {
-        toast.success(`💥 CHAIN REACTION — bonus hit at ${cellLabel(result.chainHit)}!`);
+        toast.success(`CHAIN REACTION -- bonus hit at ${cellLabel(result.chainHit)}!`);
       }
 
       setGame(result.game);
@@ -287,7 +287,7 @@ export default function App() {
         setGame(result.game);
         setShots(result.shots);
         setCampaign(demoRef.current.getCampaign());
-        toast("⚡ EXTRA SHOT — fire again!", { icon: "⚡" });
+        toast.success("EXTRA SHOT -- fire again!");
         setLoading(false);
         return;
       }
@@ -298,7 +298,7 @@ export default function App() {
         if (aiShot.isHit) {
           toast.error(`Incoming! Enemy hit ${cellLabel(aiShot.targetCell)}!`);
         } else {
-          toast(`Enemy torpedo missed at ${cellLabel(aiShot.targetCell)}`, { icon: "〰" });
+          toast(`Enemy torpedo missed at ${cellLabel(aiShot.targetCell)}`);
         }
       }
 
@@ -333,7 +333,7 @@ export default function App() {
     if (result.count > 0) {
       toast.success(`SONAR: ${result.count} ship${result.count > 1 ? "s" : ""} detected in zone!`);
     } else {
-      toast("SONAR: No contacts in zone", { icon: "📡" });
+      toast("SONAR: No contacts in zone");
     }
     setTimeout(() => setSonarResult(null), 4000);
   }
@@ -341,14 +341,14 @@ export default function App() {
   async function handleBarrage(cell: number) {
     if (!demoRef.current) return;
     setLoading(true);
-    toast("TORPEDO BARRAGE — launching spread pattern...", { icon: "💣" });
+    toast("TORPEDO BARRAGE -- launching spread pattern...");
     await new Promise((r) => setTimeout(r, 600));
 
     const result = demoRef.current.useBarrage(cell);
     if (result.hitCells.length > 0) {
       toast.success(`BARRAGE: ${result.hitCells.length} hit${result.hitCells.length > 1 ? "s" : ""}!`);
     } else {
-      toast("BARRAGE: All missed", { icon: "〰" });
+      toast("BARRAGE: All missed");
     }
     if (result.powerUp) {
       toast.success(`${result.powerUp.icon} ${result.powerUp.name} collected!`);
@@ -366,7 +366,7 @@ export default function App() {
         if (lastShot.isHit) {
           toast.error(`Enemy hit ${cellLabel(lastShot.targetCell)}!`);
         } else {
-          toast(`Enemy missed at ${cellLabel(lastShot.targetCell)}`, { icon: "〰" });
+          toast(`Enemy missed at ${cellLabel(lastShot.targetCell)}`);
         }
       }
     }
@@ -393,21 +393,21 @@ export default function App() {
       setCampaign(demoRef.current.getCampaign());
       toast.success(`RECON DRONE — enemy ship spotted at ${cellLabel(result.cell)}!`);
     } else {
-      toast("RECON: No unknown ships remain", { icon: "🛩️" });
+      toast("RECON: No unknown ships remain");
     }
   }
 
   async function handleAirstrike(row: number) {
     if (!demoRef.current) return;
     setLoading(true);
-    toast("AIR STRIKE — carpet bombing row...", { icon: "✈️" });
+    toast("AIR STRIKE -- carpet bombing row...");
     await new Promise((r) => setTimeout(r, 800));
 
     const result = demoRef.current.useAirstrike(row);
     if (result.hitCells.length > 0) {
       toast.success(`AIR STRIKE: ${result.hitCells.length} hit${result.hitCells.length > 1 ? "s" : ""}!`);
     } else {
-      toast("AIR STRIKE: Row clear — no contacts", { icon: "〰" });
+      toast("AIR STRIKE: Row clear -- no contacts");
     }
     if (result.powerUp) {
       toast.success(`${result.powerUp.icon} ${result.powerUp.name} collected!`);
@@ -424,7 +424,7 @@ export default function App() {
         if (lastShot.isHit) {
           toast.error(`Enemy hit ${cellLabel(lastShot.targetCell)}!`);
         } else {
-          toast(`Enemy missed at ${cellLabel(lastShot.targetCell)}`, { icon: "〰" });
+          toast(`Enemy missed at ${cellLabel(lastShot.targetCell)}`);
         }
       }
     }
@@ -477,7 +477,7 @@ export default function App() {
       toast.success("DIRECT HIT — enemy vessel destroyed!");
     } else {
       Sound.miss();
-      toast("Splash — no contact", { icon: "〰" });
+      toast("Splash -- no contact");
     }
 
     setPvpLastShot({ player: currentPlayer, cell, isHit: result.isHit });
@@ -500,7 +500,7 @@ export default function App() {
     demoRef.current.selectUpgrade(upgradeId);
     setCampaign(demoRef.current.getCampaign());
     const u = demoRef.current.getCampaign().upgrades.find((u) => u.id === upgradeId);
-    if (u) toast.success(`${u.icon} ${u.name} acquired!`);
+    if (u) toast.success(`${u.name} acquired!`);
   }
 
   function handleNextRound() {
@@ -568,7 +568,7 @@ export default function App() {
               textAlign: "center",
               fontFamily: "var(--font-mono)",
               fontSize: "0.8rem",
-              color: placingPlayer === 1 ? "var(--cyan)" : "var(--green)",
+              color: placingPlayer === 1 ? "var(--teal)" : "var(--green)",
               letterSpacing: "0.1em",
               padding: "0.75rem",
               position: "relative",
@@ -595,14 +595,14 @@ export default function App() {
               textAlign: "center",
               fontFamily: "var(--font-mono)",
               fontSize: "0.85rem",
-              color: battlePlayer === 1 ? "var(--cyan)" : "var(--green)",
+              color: battlePlayer === 1 ? "var(--teal)" : "var(--green)",
               letterSpacing: "0.1em",
               padding: "0.75rem",
               position: "relative",
               zIndex: 2,
-              textShadow: `0 0 15px ${battlePlayer === 1 ? "var(--cyan-glow)" : "var(--green-glow)"}`,
+              textShadow: `0 0 12px ${battlePlayer === 1 ? "var(--teal-glow)" : "rgba(91, 154, 91, 0.3)"}`,
             }}>
-              ⚔️ PLAYER {battlePlayer}'S TURN — FIRE AT WILL
+              PLAYER {battlePlayer}'S TURN — FIRE AT WILL
             </div>
             <BattleView
               game={gameForPlayer}
@@ -735,7 +735,7 @@ export default function App() {
       <Header address={address} onConnect={IS_DEMO ? undefined : handleConnect} onDisconnect={IS_DEMO ? undefined : handleDisconnect} isDemo={IS_DEMO} />
       {IS_DEMO && (
         <div className="demo-banner">
-          ◆ {pvpMode ? `LOCAL PVP — ${pvpState?.phase === "finished" ? "GAME OVER" : `TURN ${pvpState?.turnNumber || 0} · P1: ${pvpState?.p1Hits || 0} HITS · P2: ${pvpState?.p2Hits || 0} HITS`}` : campaign ? `ROUND ${campaign.round} · ${campaign.rank} · ${campaign.difficulty}${campaign.winStreak >= 3 ? ` · 🔥${campaign.winStreak} STREAK` : ""}` : "DEMO MODE"} ◆
+          {pvpMode ? `LOCAL PVP — ${pvpState?.phase === "finished" ? "GAME OVER" : `TURN ${pvpState?.turnNumber || 0} // P1: ${pvpState?.p1Hits || 0} HITS // P2: ${pvpState?.p2Hits || 0} HITS`}` : campaign ? `ROUND ${campaign.round} // ${campaign.rank} // ${campaign.difficulty}${campaign.winStreak >= 3 ? ` // ${campaign.winStreak}x STREAK` : ""}` : "DEMO MODE"}
         </div>
       )}
       <main style={{ flex: 1, display: "flex", flexDirection: "column", position: "relative", zIndex: 2 }}>
