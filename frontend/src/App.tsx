@@ -21,7 +21,7 @@ import {
   ShotState,
 } from "./lib/contract";
 import { connectWallet } from "./lib/wallet";
-import { DemoEngine, CampaignState, RoundModifier } from "./lib/demoGame";
+import { DemoEngine, CampaignState, RoundModifier, TacticalUpgrade } from "./lib/demoGame";
 import { LocalMultiplayerEngine, PvpState } from "./lib/localMultiplayer";
 import { Sound } from "./lib/sound";
 
@@ -264,9 +264,26 @@ export default function App() {
         toast("Splash — no contact", { icon: "〰" });
       }
 
+      if (result.powerUp) {
+        toast.success(`${result.powerUp.icon} ${result.powerUp.name} collected!`);
+      }
+      if (result.chainHit !== null) {
+        toast.success(`💥 CHAIN REACTION — bonus hit at ${cellLabel(result.chainHit)}!`);
+      }
+
       setGame(result.game);
       setShots(result.shots.slice(0, prevShots + 1));
       setCampaign(demoRef.current.getCampaign());
+
+      // Extra shot (from power-up or Time Warp) — skip AI turn
+      if (demoRef.current.isExtraShotPending() && result.game.phase !== Phase.Finished) {
+        setGame(result.game);
+        setShots(result.shots);
+        setCampaign(demoRef.current.getCampaign());
+        toast("⚡ EXTRA SHOT — fire again!", { icon: "⚡" });
+        setLoading(false);
+        return;
+      }
 
       if (result.shots.length > prevShots + 1 && result.game.phase !== Phase.Finished) {
         await new Promise((r) => setTimeout(r, 1200));
@@ -326,6 +343,9 @@ export default function App() {
     } else {
       toast("BARRAGE: All missed", { icon: "〰" });
     }
+    if (result.powerUp) {
+      toast.success(`${result.powerUp.icon} ${result.powerUp.name} collected!`);
+    }
 
     setGame(result.game);
     setShots(result.shots);
@@ -381,6 +401,9 @@ export default function App() {
       toast.success(`AIR STRIKE: ${result.hitCells.length} hit${result.hitCells.length > 1 ? "s" : ""}!`);
     } else {
       toast("AIR STRIKE: Row clear — no contacts", { icon: "〰" });
+    }
+    if (result.powerUp) {
+      toast.success(`${result.powerUp.icon} ${result.powerUp.name} collected!`);
     }
 
     setGame(result.game);
@@ -464,6 +487,14 @@ export default function App() {
   }
 
   // ── Round management ──────────────────────────────────────────────
+
+  function handleSelectUpgrade(upgradeId: string) {
+    if (!demoRef.current) return;
+    demoRef.current.selectUpgrade(upgradeId);
+    setCampaign(demoRef.current.getCampaign());
+    const u = demoRef.current.getCampaign().upgrades.find((u) => u.id === upgradeId);
+    if (u) toast.success(`${u.icon} ${u.name} acquired!`);
+  }
 
   function handleNextRound() {
     if (!demoRef.current) return;
@@ -584,6 +615,7 @@ export default function App() {
       const stats = demoRef.current.getLastRoundStats();
       const c = demoRef.current.getCampaign();
       const newAbility = demoRef.current.getNewAbilityUnlocked();
+      const upgradeChoices = demoRef.current.getPendingUpgradeChoices();
       if (stats) {
         return (
           <RoundComplete
@@ -592,6 +624,8 @@ export default function App() {
             newAbility={newAbility}
             canAdvance={demoRef.current.canAdvance() && stats.won}
             isCampaignOver={demoRef.current.isCampaignOver()}
+            upgradeChoices={upgradeChoices}
+            onSelectUpgrade={handleSelectUpgrade}
             onNextRound={handleNextRound}
             onBackToMenu={resetAll}
           />

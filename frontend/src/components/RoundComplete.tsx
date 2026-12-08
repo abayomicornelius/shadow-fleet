@@ -1,5 +1,5 @@
-import { useEffect } from "react";
-import { RoundStats, Ability, CampaignState } from "../lib/demoGame";
+import { useEffect, useState } from "react";
+import { RoundStats, Ability, CampaignState, TacticalUpgrade } from "../lib/demoGame";
 import { Sound } from "../lib/sound";
 
 interface Props {
@@ -8,6 +8,8 @@ interface Props {
   newAbility: Ability | null;
   canAdvance: boolean;
   isCampaignOver: boolean;
+  upgradeChoices: TacticalUpgrade[] | null;
+  onSelectUpgrade: (id: string) => void;
   onNextRound: () => void;
   onBackToMenu: () => void;
 }
@@ -18,7 +20,9 @@ function formatTime(ms: number): string {
   return m > 0 ? `${m}m ${s % 60}s` : `${s}s`;
 }
 
-export default function RoundComplete({ stats, campaign, newAbility, canAdvance, isCampaignOver, onNextRound, onBackToMenu }: Props) {
+export default function RoundComplete({ stats, campaign, newAbility, canAdvance, isCampaignOver, upgradeChoices, onSelectUpgrade, onNextRound, onBackToMenu }: Props) {
+  const [upgradeSelected, setUpgradeSelected] = useState(false);
+
   useEffect(() => {
     if (stats.won) Sound.victory();
     else Sound.defeat();
@@ -40,6 +44,11 @@ export default function RoundComplete({ stats, campaign, newAbility, canAdvance,
     return null;
   })();
 
+  function handlePickUpgrade(id: string) {
+    onSelectUpgrade(id);
+    setUpgradeSelected(true);
+  }
+
   return (
     <div className="animate-in" style={{
       display: "flex",
@@ -54,7 +63,7 @@ export default function RoundComplete({ stats, campaign, newAbility, canAdvance,
     }}>
       {/* Round result */}
       <div style={{ fontSize: "3.5rem", marginBottom: "0.5rem" }}>
-        {stats.won ? "⚓" : "💀"}
+        {stats.isBoss && stats.won ? "🏆" : stats.won ? "⚓" : "💀"}
       </div>
 
       <h2 style={{
@@ -66,7 +75,7 @@ export default function RoundComplete({ stats, campaign, newAbility, canAdvance,
         textShadow: stats.won ? "0 0 20px var(--green-glow)" : "0 0 20px var(--red-glow)",
         marginBottom: "0.25rem",
       }}>
-        ROUND {stats.round} — {stats.won ? "VICTORY" : "DEFEAT"}
+        {stats.isBoss ? "BOSS " : ""}ROUND {stats.round} — {stats.won ? "VICTORY" : "DEFEAT"}
       </h2>
 
       <p style={{ color: "var(--text-muted)", fontSize: "0.8rem", fontFamily: "var(--font-mono)", marginBottom: "0.5rem" }}>
@@ -100,9 +109,14 @@ export default function RoundComplete({ stats, campaign, newAbility, canAdvance,
           <StatBox label="SHOTS FIRED" value={`${stats.playerShots}`} color="var(--cyan)" />
           <StatBox label="TIME" value={formatTime(stats.timeMs)} color="var(--text-primary)" />
           <StatBox label="YOUR HITS" value={`${stats.playerHits}/${campaign.aiShipCount}`} color="var(--cyan)" />
-          <StatBox label="DAMAGE TAKEN" value={`${stats.aiHits}/5`} color="var(--red)" />
-          <StatBox label="ABILITIES" value={`${stats.abilitiesUsed}`} color="var(--amber)" />
+          <StatBox label="DAMAGE TAKEN" value={`${stats.aiHits}/${campaign.playerShipCount || 5}`} color="var(--red)" />
+          <StatBox label="BEST COMBO" value={stats.maxCombo > 0 ? `×${stats.maxCombo}` : "—"} color="var(--amber)" />
         </div>
+        {stats.powerUpsCollected > 0 && (
+          <div style={{ marginTop: "0.75rem", fontFamily: "var(--font-mono)", fontSize: "0.6rem", color: "var(--green)" }}>
+            🎁 {stats.powerUpsCollected} power-up{stats.powerUpsCollected > 1 ? "s" : ""} collected
+          </div>
+        )}
       </div>
 
       {/* Score + streak + history */}
@@ -153,17 +167,17 @@ export default function RoundComplete({ stats, campaign, newAbility, canAdvance,
               width: "28px",
               height: "28px",
               borderRadius: "50%",
-              border: `2px solid ${r.won ? "var(--green)" : "var(--red)"}`,
+              border: `2px solid ${r.isBoss ? "var(--amber)" : r.won ? "var(--green)" : "var(--red)"}`,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
               fontFamily: "var(--font-mono)",
               fontSize: "0.6rem",
-              color: r.won ? "var(--green)" : "var(--red)",
-              boxShadow: r.won ? "0 0 6px var(--green-glow)" : "0 0 6px var(--red-glow)",
+              color: r.isBoss ? "var(--amber)" : r.won ? "var(--green)" : "var(--red)",
+              boxShadow: r.isBoss ? "0 0 6px var(--amber-glow)" : r.won ? "0 0 6px var(--green-glow)" : "0 0 6px var(--red-glow)",
               opacity: i === recentHistory.length - 1 ? 1 : 0.6,
             }}>
-              {r.round}
+              {r.isBoss ? "B" : r.round}
             </div>
           ))}
           {!isCampaignOver && (
@@ -195,6 +209,77 @@ export default function RoundComplete({ stats, campaign, newAbility, canAdvance,
       }}>
         +{stats.scoreGained.toLocaleString()} pts this round
       </div>
+
+      {/* Active upgrades summary */}
+      {campaign.upgrades.length > 0 && (
+        <div style={{ display: "flex", gap: "0.3rem", justifyContent: "center", marginBottom: "0.75rem", flexWrap: "wrap" }}>
+          {campaign.upgrades.map((u) => (
+            <span key={u.id} style={{
+              fontFamily: "var(--font-mono)", fontSize: "0.55rem", padding: "0.15rem 0.4rem",
+              borderRadius: "0.25rem", background: "rgba(6, 214, 224, 0.06)",
+              border: "1px solid rgba(6, 214, 224, 0.15)", color: "var(--text-muted)",
+            }}>
+              {u.icon} {u.name}{u.stacks > 1 ? ` ×${u.stacks}` : ""}
+            </span>
+          ))}
+        </div>
+      )}
+
+      {/* Upgrade picker (pick 1 of 3 after a win) */}
+      {upgradeChoices && upgradeChoices.length > 0 && !upgradeSelected && (
+        <div className="panel animate-scale" style={{
+          width: "100%",
+          padding: "1.25rem",
+          marginBottom: "1.25rem",
+          border: "1px solid rgba(6, 214, 224, 0.4)",
+          background: "rgba(6, 214, 224, 0.03)",
+        }}>
+          <div style={{
+            fontFamily: "var(--font-mono)",
+            fontSize: "0.7rem",
+            color: "var(--cyan)",
+            letterSpacing: "0.15em",
+            marginBottom: "0.75rem",
+          }}>
+            ★ CHOOSE A TACTICAL UPGRADE ★
+          </div>
+          <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap", justifyContent: "center" }}>
+            {upgradeChoices.map((u) => (
+              <button
+                key={u.id}
+                onClick={() => handlePickUpgrade(u.id)}
+                style={{
+                  flex: "1 1 140px",
+                  maxWidth: "180px",
+                  padding: "0.75rem 0.5rem",
+                  borderRadius: "0.5rem",
+                  border: "1px solid var(--border)",
+                  background: "rgba(5, 20, 40, 0.6)",
+                  cursor: "pointer",
+                  transition: "all 0.2s",
+                  textAlign: "center",
+                }}
+                onMouseEnter={(e) => {
+                  (e.target as HTMLElement).style.borderColor = "var(--cyan)";
+                  (e.target as HTMLElement).style.boxShadow = "0 0 15px var(--cyan-glow)";
+                }}
+                onMouseLeave={(e) => {
+                  (e.target as HTMLElement).style.borderColor = "var(--border)";
+                  (e.target as HTMLElement).style.boxShadow = "none";
+                }}
+              >
+                <div style={{ fontSize: "1.75rem", marginBottom: "0.4rem" }}>{u.icon}</div>
+                <div style={{ fontFamily: "var(--font-mono)", fontSize: "0.7rem", fontWeight: 700, color: "var(--text-primary)", marginBottom: "0.25rem" }}>
+                  {u.name}
+                </div>
+                <div style={{ fontSize: "0.65rem", color: "var(--text-secondary)", lineHeight: 1.4 }}>
+                  {u.desc}
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* New ability unlock */}
       {newAbility && (
