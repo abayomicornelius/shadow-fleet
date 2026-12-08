@@ -13,6 +13,8 @@ import WaitingRoom from "./components/WaitingRoom";
 import JoinGameModal from "./components/JoinGameModal";
 import PassDevice from "./components/PassDevice";
 import PvpGameOver from "./components/PvpGameOver";
+import HowToPlay from "./components/HowToPlay";
+import HighScores, { saveScore, ScoreEntry } from "./components/HighScores";
 import {
   SHADOW_FLEET_ADDRESS,
   SHADOW_FLEET_ABI,
@@ -44,6 +46,11 @@ export default function App() {
   const [campaign, setCampaign] = useState<CampaignState | null>(null);
   const [showRoundEnd, setShowRoundEnd] = useState(false);
   const [sonarResult, setSonarResult] = useState<{ count: number; cells: number[] } | null>(null);
+
+  // UI overlays
+  const [showTutorial, setShowTutorial] = useState(false);
+  const [showHighScores, setShowHighScores] = useState(false);
+  const [lastSavedScore, setLastSavedScore] = useState<number | undefined>(undefined);
 
   // Local PvP state
   const pvpRef = useRef<LocalMultiplayerEngine | null>(null);
@@ -521,6 +528,7 @@ export default function App() {
     setPvpState(null);
     setPvpMode(false);
     setPvpLastShot(null);
+    setLastSavedScore(undefined);
   }
 
   // ── Render ────────────────────────────────────────────────────────
@@ -616,21 +624,42 @@ export default function App() {
       const c = demoRef.current.getCampaign();
       const newAbility = demoRef.current.getNewAbilityUnlocked();
       const upgradeChoices = demoRef.current.getPendingUpgradeChoices();
+      const isOver = demoRef.current.isCampaignOver();
       if (stats) {
+        if (isOver && lastSavedScore === undefined) {
+          const entry: ScoreEntry = {
+            score: c.totalScore,
+            round: c.round,
+            rank: c.rank,
+            wins: c.roundsWon,
+            losses: c.roundsLost,
+            bestStreak: c.bestStreak,
+            bestCombo: c.maxCombo,
+            upgradeCount: c.upgrades.length,
+            date: new Date().toLocaleDateString("en-US", { month: "short", day: "numeric" }),
+          };
+          saveScore(entry);
+          setLastSavedScore(c.totalScore);
+        }
         return (
           <RoundComplete
             stats={stats}
             campaign={c}
             newAbility={newAbility}
             canAdvance={demoRef.current.canAdvance() && stats.won}
-            isCampaignOver={demoRef.current.isCampaignOver()}
+            isCampaignOver={isOver}
             upgradeChoices={upgradeChoices}
             onSelectUpgrade={handleSelectUpgrade}
             onNextRound={handleNextRound}
             onBackToMenu={resetAll}
+            onViewHighScores={() => { resetAll(); setShowHighScores(true); }}
           />
         );
       }
+    }
+
+    if (showHighScores) {
+      return <HighScores onClose={() => setShowHighScores(false)} highlightScore={lastSavedScore} />;
     }
 
     if (!gameId || !game) {
@@ -640,6 +669,8 @@ export default function App() {
           onCreateGame={handleCreateGame}
           onJoinGame={() => IS_DEMO ? handleCreateGame() : setShowJoinModal(true)}
           onLocalPvp={IS_DEMO ? handleStartPvp : undefined}
+          onHowToPlay={() => setShowTutorial(true)}
+          onHighScores={() => setShowHighScores(true)}
           isDemo={IS_DEMO}
         />
       );
@@ -651,7 +682,7 @@ export default function App() {
         game.player2.toLowerCase() === address.toLowerCase());
 
     if (!iAmInGame) {
-      return <HeroLanding connected={!!address || IS_DEMO} onCreateGame={handleCreateGame} onJoinGame={() => setShowJoinModal(true)} onLocalPvp={IS_DEMO ? handleStartPvp : undefined} isDemo={IS_DEMO} />;
+      return <HeroLanding connected={!!address || IS_DEMO} onCreateGame={handleCreateGame} onJoinGame={() => setShowJoinModal(true)} onLocalPvp={IS_DEMO ? handleStartPvp : undefined} onHowToPlay={() => setShowTutorial(true)} onHighScores={() => setShowHighScores(true)} isDemo={IS_DEMO} />;
     }
 
     // For non-demo, finished = GameOver screen
@@ -718,6 +749,8 @@ export default function App() {
           loading={loading}
         />
       )}
+
+      {showTutorial && <HowToPlay onClose={() => setShowTutorial(false)} />}
     </>
   );
 }

@@ -717,6 +717,11 @@ button {
   50% { text-shadow: 0 0 25px var(--cyan-glow-strong), 0 0 50px rgba(6, 214, 224, 0.2); }
 }
 
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
 .shake { animation: shake 0.5s ease-out; }
 .float { animation: float 3s ease-in-out infinite; }
 .glow-pulse { animation: glow-pulse 2s ease-in-out infinite; }

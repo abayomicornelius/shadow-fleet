@@ -5,11 +5,13 @@ interface Props {
   onCreateGame: () => void;
   onJoinGame: () => void;
   onLocalPvp?: () => void;
+  onHowToPlay?: () => void;
+  onHighScores?: () => void;
   connected: boolean;
   isDemo?: boolean;
 }
 
-export default function HeroLanding({ onCreateGame, onJoinGame, onLocalPvp, connected, isDemo }: Props) {
+export default function HeroLanding({ onCreateGame, onJoinGame, onLocalPvp, onHowToPlay, onHighScores, connected, isDemo }: Props) {
   const [typedText, setTypedText] = useState("");
   const fullText = "ENCRYPTED NAVAL WARFARE";
 
@@ -66,7 +68,7 @@ export default function HeroLanding({ onCreateGame, onJoinGame, onLocalPvp, conn
         </svg>
       </div>
 
-      {/* Title with glitch effect */}
+      {/* Title */}
       <h1 className="title-glitch" data-text="SHADOWFLEET" style={{
         fontFamily: "var(--font-mono)",
         fontSize: "clamp(2.5rem, 6vw, 4.5rem)",
@@ -106,7 +108,7 @@ export default function HeroLanding({ onCreateGame, onJoinGame, onLocalPvp, conn
         fontSize: "0.85rem",
         maxWidth: "460px",
         lineHeight: 1.6,
-        marginBottom: "2.5rem",
+        marginBottom: "2rem",
       }}>
         Place ships on an encrypted grid. Neither your opponent nor the blockchain can see them.
         Hits are computed on ciphertext — only the boolean result is ever revealed.
@@ -115,17 +117,17 @@ export default function HeroLanding({ onCreateGame, onJoinGame, onLocalPvp, conn
       {/* Action buttons */}
       <div style={{
         display: "flex",
-        gap: "1rem",
+        gap: "0.75rem",
         flexWrap: "wrap",
         justifyContent: "center",
-        marginBottom: "2.5rem",
+        marginBottom: "1rem",
       }}>
         <button
           className="btn btn-primary btn-lg"
           onClick={() => { Sound.gameStart(); onCreateGame(); }}
           disabled={!connected && !isDemo}
         >
-          {isDemo ? "▶ SOLO VS AI" : "⚓ CREATE GAME"}
+          {isDemo ? "▶ SOLO CAMPAIGN" : "⚓ CREATE GAME"}
         </button>
         {isDemo && onLocalPvp && (
           <button
@@ -133,7 +135,7 @@ export default function HeroLanding({ onCreateGame, onJoinGame, onLocalPvp, conn
             onClick={() => { Sound.gameStart(); onLocalPvp(); }}
             style={{ borderColor: "rgba(100, 220, 100, 0.4)", color: "var(--green)" }}
           >
-            👥 2 PLAYER
+            👥 2 PLAYER PVP
           </button>
         )}
         {!isDemo && (
@@ -147,63 +149,84 @@ export default function HeroLanding({ onCreateGame, onJoinGame, onLocalPvp, conn
         )}
       </div>
 
+      {/* Secondary buttons */}
+      <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", justifyContent: "center", marginBottom: "2.5rem" }}>
+        {onHowToPlay && (
+          <button
+            className="btn btn-secondary"
+            onClick={() => { Sound.click(); onHowToPlay(); }}
+            style={{ padding: "0.5rem 1rem", fontSize: "0.75rem" }}
+          >
+            📖 HOW TO PLAY
+          </button>
+        )}
+        {onHighScores && (
+          <button
+            className="btn btn-secondary"
+            onClick={() => { Sound.click(); onHighScores(); }}
+            style={{ padding: "0.5rem 1rem", fontSize: "0.75rem" }}
+          >
+            🏆 HIGH SCORES
+          </button>
+        )}
+      </div>
+
       {!connected && !isDemo && (
         <p style={{
           color: "var(--amber)",
           fontSize: "0.8rem",
           fontFamily: "var(--font-mono)",
           letterSpacing: "0.05em",
+          marginBottom: "1.5rem",
         }}>
           ⚠ CONNECT WALLET TO ENGAGE
         </p>
       )}
 
-      {/* Feature cards */}
+      {/* Feature showcase — 2 rows */}
       <div style={{
         display: "grid",
         gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
-        gap: "1rem",
+        gap: "0.75rem",
         maxWidth: "740px",
         width: "100%",
-        marginTop: "1rem",
+        marginBottom: "0.75rem",
       }}>
         {[
-          {
-            icon: "🔐",
-            title: "FHE-ENCRYPTED",
-            desc: "Ship positions encrypted with fully homomorphic encryption — invisible to everyone",
-            color: "var(--cyan)",
-          },
-          {
-            icon: "⚔️",
-            title: "PROVABLY FAIR",
-            desc: "Hit detection computed on ciphertext with cryptographic proof of correctness",
-            color: "var(--amber)",
-          },
-          {
-            icon: "⛓️",
-            title: "FULLY ON-CHAIN",
-            desc: "Every move verified on Ethereum — no trusted server, no hidden state",
-            color: "var(--green)",
-          },
+          { icon: "🔐", title: "FHE-ENCRYPTED", desc: "Ship positions encrypted with fully homomorphic encryption — invisible to everyone including validators", color: "var(--cyan)" },
+          { icon: "♾️", title: "INFINITE CAMPAIGN", desc: "Endless roguelike progression with escalating AI, tactical upgrades, and boss encounters every 5 rounds", color: "var(--amber)" },
+          { icon: "⚔️", title: "PROVABLY FAIR", desc: "Hit detection computed on ciphertext with cryptographic proof — no trusted server, no hidden state", color: "var(--green)" },
         ].map((f) => (
-          <div key={f.title} className="panel animate-up" style={{
-            textAlign: "center",
-            padding: "1.25rem",
-          }}>
-            <div style={{ fontSize: "1.75rem", marginBottom: "0.65rem" }}>{f.icon}</div>
-            <h4 style={{
-              fontFamily: "var(--font-mono)",
-              fontSize: "0.75rem",
-              color: f.color,
-              marginBottom: "0.5rem",
-              letterSpacing: "0.1em",
-            }}>
+          <div key={f.title} className="panel animate-up" style={{ textAlign: "center", padding: "1rem" }}>
+            <div style={{ fontSize: "1.5rem", marginBottom: "0.5rem" }}>{f.icon}</div>
+            <h4 style={{ fontFamily: "var(--font-mono)", fontSize: "0.65rem", color: f.color, marginBottom: "0.4rem", letterSpacing: "0.1em" }}>
               {f.title}
             </h4>
-            <p style={{ color: "var(--text-muted)", fontSize: "0.78rem", lineHeight: 1.5 }}>
-              {f.desc}
-            </p>
+            <p style={{ color: "var(--text-muted)", fontSize: "0.72rem", lineHeight: 1.5 }}>{f.desc}</p>
+          </div>
+        ))}
+      </div>
+
+      <div style={{
+        display: "grid",
+        gridTemplateColumns: "repeat(auto-fit, minmax(155px, 1fr))",
+        gap: "0.75rem",
+        maxWidth: "740px",
+        width: "100%",
+        marginBottom: "1.5rem",
+      }}>
+        {[
+          { icon: "🎯", title: "12 UPGRADES", desc: "Roguelike tactical picks — Chain Reaction, Time Warp, Ghost Fleet, and more", color: "var(--cyan)" },
+          { icon: "🐙", title: "BOSS BATTLES", desc: "Dreadnought, Twin Admirals, The Phantom, Leviathan — each with unique mechanics", color: "var(--red)" },
+          { icon: "🔥", title: "COMBO SYSTEM", desc: "Consecutive hits build multipliers for massive score chains", color: "var(--amber)" },
+          { icon: "🎁", title: "POWER-UPS", desc: "Hidden grid cells grant extra shots, shields, scans, and repair kits", color: "var(--green)" },
+        ].map((f) => (
+          <div key={f.title} className="panel animate-up" style={{ textAlign: "center", padding: "0.75rem" }}>
+            <div style={{ fontSize: "1.25rem", marginBottom: "0.4rem" }}>{f.icon}</div>
+            <h4 style={{ fontFamily: "var(--font-mono)", fontSize: "0.55rem", color: f.color, marginBottom: "0.3rem", letterSpacing: "0.08em" }}>
+              {f.title}
+            </h4>
+            <p style={{ color: "var(--text-muted)", fontSize: "0.65rem", lineHeight: 1.4 }}>{f.desc}</p>
           </div>
         ))}
       </div>
@@ -212,11 +235,10 @@ export default function HeroLanding({ onCreateGame, onJoinGame, onLocalPvp, conn
       <div style={{
         display: "flex",
         gap: "0.5rem",
-        marginTop: "2rem",
         flexWrap: "wrap",
         justifyContent: "center",
       }}>
-        {["Zama fhEVM", "Solidity", "Sepolia", "React"].map((t) => (
+        {["Zama fhEVM", "Solidity", "Sepolia", "React", "FHE"].map((t) => (
           <span key={t} style={{
             padding: "0.2rem 0.6rem",
             borderRadius: "0.25rem",

@@ -6,6 +6,12 @@
   <img src="docs/banner.svg" alt="Shadow Fleet" width="600" />
 </p>
 
+Shadow Fleet is a full-featured naval strategy game built on [Zama's fhEVM](https://www.zama.org/). Ship positions are encrypted with **Fully Homomorphic Encryption** — neither your opponent, nor the blockchain itself, can see where your fleet is hiding. Hits and misses are computed directly on ciphertext, with only the boolean result ever revealed.
+
+The game features an **infinite roguelike campaign** with boss battles, tactical upgrades, power-ups, combo scoring, and a reactive AI opponent — plus **local 2-player PvP** for head-to-head play on a single device.
+
+---
+
 ## The Problem
 
 Traditional on-chain games have a fundamental flaw: **all state is public**. In a game like Battleship, where hidden information is the entire point, a fully transparent blockchain makes the game unplayable — your opponent can simply read the contract storage to see where your ships are.
@@ -20,21 +26,23 @@ Ship positions are encrypted client-side and stored on-chain as FHE ciphertexts.
 
 This isn't a game that *uses* encryption as a feature. It's a game that **cannot exist without it**.
 
+---
+
 ## How It Works
 
-### Game Flow
+### On-Chain Game Flow
 
 ```
-┌─────────────────────────────────────────────────────────────┐
-│  1. CREATE         Player 1 creates a new game              │
-│  2. JOIN           Player 2 joins with the game ID          │
-│  3. DEPLOY SHIPS   Each player selects 5 cells, encrypts    │
-│                    them with FHE, and submits on-chain       │
-│  4. BATTLE         Players alternate firing at cells         │
-│                    Hit/miss computed on encrypted data       │
-│  5. RESOLVE        Decryption proof submitted for each shot  │
-│  6. VICTORY        First to sink all 5 ships wins           │
-└─────────────────────────────────────────────────────────────┘
+┌──────────────────────────────────────────────────────────────────┐
+│  1. CREATE         Player 1 creates a new game on-chain          │
+│  2. JOIN           Player 2 joins with the game ID               │
+│  3. DEPLOY SHIPS   Each player selects 5 cells, encrypts them    │
+│                    client-side with fhevmjs, submits as euint8   │
+│  4. BATTLE         Players alternate firing at cells             │
+│                    Hit/miss computed on encrypted data via FHE    │
+│  5. RESOLVE        Decryption proof submitted for each shot      │
+│  6. VICTORY        First to sink all opponent ships wins         │
+└──────────────────────────────────────────────────────────────────┘
 ```
 
 ### What Stays Encrypted
@@ -66,20 +74,44 @@ FHE.makePubliclyDecryptable(hit);
 
 The contract never sees the actual ship positions. It operates on ciphertexts using `FHE.eq` (encrypted equality) and `FHE.or` (encrypted logical OR) to produce an encrypted boolean that is then made publicly decryptable.
 
-### Fairness
+### Fairness Guarantees
 
 - **Ships are committed before battle** — once encrypted positions are on-chain, they cannot be changed
 - **Hit computation is deterministic** — the same FHE operations on the same ciphertexts always produce the same result
 - **Decryption is verified** — `FHE.checkSignatures` ensures the decrypted result matches the encrypted computation
 - **No trusted parties** — everything runs on the Zama Protocol's threshold FHE network
 
-## Gameplay Features
+---
 
-### Infinite Campaign Mode
+## Game Modes
 
-Shadow Fleet is not a single match — it's an **infinite, endlessly escalating campaign** against an increasingly brutal AI opponent. There is no round cap. Play until you fall.
+### Infinite Campaign (Solo vs AI)
 
-#### Difficulty Progression
+Shadow Fleet is not a single match — it's an **infinite, endlessly escalating roguelike campaign** against an increasingly brutal AI commander. There is no round cap. Play until you fall.
+
+Each round layers on more challenge: tougher AI, random modifiers, boss encounters, and environmental hazards. Between rounds, you pick tactical upgrades that compound across your run, Slay the Spire-style. The result is a game that gets genuinely harder *and* more interesting with every round.
+
+**Campaign rules:**
+- **3 consecutive losses** end the campaign (not total losses — keep winning to reset the counter)
+- Score accumulates infinitely across rounds with escalating bonuses
+- After-action report between rounds: accuracy, combo, damage, power-ups, modifier stats
+- Upgrade picker after each win: choose 1 of 3 tactical upgrades to shape your build
+
+### Local 2-Player PvP
+
+**Hot-seat pass-and-play** for two human players on a single device:
+
+- Each player places ships on their own turn with a **pass device** screen between turns (no peeking)
+- Classified countdown + last-shot feedback on handoff
+- Full battle phase with per-player shot isolation
+- Side-by-side comparative stats on game over (shots, hits, accuracy)
+- Rematch button for instant rematches
+
+---
+
+## Game Systems
+
+### Difficulty Progression
 
 | Rounds | Rank | Difficulty | AI Behavior |
 |--------|------|-----------|-------------|
@@ -90,9 +122,68 @@ Shadow Fleet is not a single match — it's an **infinite, endlessly escalating 
 | 11–15 | ADMIRAL | NIGHTMARE | 60% smart targeting + frequent snipes |
 | 16+ | FLEET ADMIRAL → SUPREME COMMANDER | IMPOSSIBLE | 70%+ smart targeting, relentless AI |
 
-#### Round Modifiers (Round 4+)
+### Boss Rounds (Every 5th Round)
 
-Starting at round 4, each round applies a random modifier that changes the rules:
+Boss rounds are spike challenges with unique mechanics and bonus scoring:
+
+| Round | Boss | Icon | Mechanic |
+|-------|------|------|----------|
+| 5 | **The Dreadnought** | 🚢 | 7 ships, AI fires twice per turn |
+| 10 | **Twin Admirals** | 👥 | AI fires 3 times per turn, 6 ships |
+| 15 | **The Phantom** | 👻 | AI relocates 1 ship every 4 of your shots |
+| 20+ | **The Leviathan** | 🐙 | 8 ships, fires twice, knows 2 of your positions |
+
+Boss rounds announce with a banner, unique AI taunts, and a +500 score bonus on victory.
+
+### Tactical Upgrades (Roguelike Progression)
+
+After each **win**, you pick 1 of 3 randomly offered upgrades from a pool of 12. Upgrades persist across your entire run and can stack up to 3×. This is the core build-crafting loop:
+
+| Upgrade | Icon | Effect |
+|---------|------|--------|
+| **Sharp Eye** | 🎯 | +15% accuracy bonus to score each round |
+| **Armor Plating** | 🛡️ | AI's first hit each round is negated |
+| **Extended Sonar** | 📡 | Sonar scans a 5×5 area instead of 3×3 |
+| **Rapid Reload** | 🔄 | +1 Torpedo Barrage use per round |
+| **Ghost Fleet** | 👻 | Deploy 2 decoy cells that waste AI shots |
+| **Repair Drone** | 🔧 | Negate 1 hit of damage per round |
+| **Chain Reaction** | 💥 | Hits have 25% chance to splash an adjacent cell |
+| **Double Intel** | 🛩️ | +1 Recon Drone use per round |
+| **Reinforcements** | ⚓ | You place 6 ships instead of 5 |
+| **Combo Master** | 🔥 | Combo starts at ×2 instead of ×1 |
+| **Time Warp** | ⏰ | Every 3rd shot, fire again for free |
+| **Bounty Hunter** | 💰 | +200 score per ship sunk |
+
+Upgrades create emergent strategies: stack **Chain Reaction** + **Combo Master** for explosive hit chains, or build **Armor Plating** + **Repair Drone** + **Ghost Fleet** for a tanky survival run.
+
+### Combo System
+
+Consecutive hits build a **combo multiplier** displayed as a live counter in the battle HUD:
+
+- Each consecutive hit increments the combo (×1, ×2, ×3…)
+- A miss resets the combo to 0 (or ×1 with **Combo Master**)
+- Combos of 3+ trigger a visual flash effect and score bonus
+- Combos of 5+ glow red with intensified effects
+- **Best combo** is tracked per round and shown in the after-action report
+- Combo multiplier feeds directly into score: `maxCombo × 50` bonus points
+
+### Power-Ups
+
+Starting at round 2, **1–3 hidden power-up cells** are scattered across the enemy grid. Firing at a power-up cell collects it instantly (whether or not it's also a ship hit):
+
+| Power-Up | Icon | Effect |
+|----------|------|--------|
+| **Extra Shot** | ⚡ | Fire again immediately — skip the AI's turn |
+| **Column Scan** | 📊 | Reveals all enemy ships in a random column |
+| **Emergency Shield** | 🛡️ | Blocks the next incoming enemy hit |
+| **Score Boost** | 💰 | +500 points instantly |
+| **Repair Kit** | 🔧 | Heals 1 point of damage taken |
+
+Power-ups add a discovery layer on top of the core shooting loop — every cell might hold a surprise.
+
+### Round Modifiers (Round 4+)
+
+Starting at round 4 (non-boss rounds), each round applies a random modifier that changes the rules:
 
 | Modifier | Icon | Effect |
 |----------|------|--------|
@@ -100,82 +191,111 @@ Starting at round 4, each round applies a random modifier that changes the rules
 | Dense Fog | 🌫️ | Sonar Ping is jammed for the round |
 | Intel Leak | 🕵️ | AI knows one of your ship positions from the start |
 | Double Salvo | ⚡ | AI fires twice per turn |
-| Armored Fleet | 🛡️ | AI has 6 ships instead of 5 |
+| Armored Fleet | 🛡️ | AI has +1 extra ship |
 | Ghost Signal | 👻 | Sonar returns +1 false contact per scan |
 | Rapid Fire | 🔥 | Both you and the AI fire 2 shots per turn |
-| Minefield | 💥 | 3 random cells are mines — hitting one costs you a turn |
-
-#### Campaign Rules
-
-- **3 consecutive losses** end the campaign (not total losses — keep winning to reset the counter)
-- Score accumulates infinitely across rounds with escalating round bonuses
-- **Win streak multiplier**: 3+ consecutive wins multiply score by ×1.25, ×1.50, ×1.75, etc.
-- After-action report between rounds shows accuracy, shots, time, damage, and modifier stats
+| Minefield | 💥 | 3 hidden mines cost you a turn if hit |
 
 ### FHE-Powered Special Abilities
 
 Each ability maps to a real FHE concept and unlocks at higher rounds:
 
-| Ability | Icon | Uses | Unlocks | Description |
+| Ability | Icon | Uses | Unlocks | FHE Analogy |
 |---------|------|------|---------|-------------|
-| **Sonar Ping** | 📡 | 2 (3 at R6, 4 at R15) | Round 1 | Homomorphic probe — reveals ship count in a 3×3 zone without decrypting individual positions. Models `FHE.eq` aggregation across a region. |
-| **Torpedo Barrage** | 💣 | 1 (2 at R10) | Round 3 | Fires at a cell plus its 4 orthogonal neighbors in one turn. Represents batched FHE evaluations. |
-| **EMP Shield** | 🛡️ | 1 (2 at R12) | Round 5 | Jams enemy sensors — their next shot is guaranteed to miss. Models encrypted access control. |
-| **Recon Drone** | 🛩️ | 1 | Round 8 | Reveals one random enemy ship position on your grid. Models selective FHE decryption. |
-| **Air Strike** | ✈️ | 1 | Round 12 | Carpet-bombs an entire row — fires at all 5 cells. Models bulk FHE computation. |
+| **Sonar Ping** | 📡 | 2 (3 at R6, 4 at R15) | Round 1 | Homomorphic probe — `FHE.eq` aggregation across a region without decrypting positions |
+| **Torpedo Barrage** | 💣 | 1 (2 at R10) | Round 3 | Batched FHE evaluations — 5 cells computed in one operation |
+| **EMP Shield** | 🛡️ | 1 (2 at R12) | Round 5 | Encrypted access control — selective denial of decryption rights |
+| **Recon Drone** | 🛩️ | 1 | Round 8 | Selective FHE decryption — reveal one encrypted value while keeping the rest hidden |
+| **Air Strike** | ✈️ | 1 | Round 12 | Bulk FHE computation — an entire row evaluated in a single pass |
 
-Ability uses scale up at milestone rounds, keeping late-game rounds viable against the escalating AI.
+Ability uses scale up at milestone rounds. Upgrades like **Extended Sonar**, **Rapid Reload**, and **Double Intel** further enhance them.
+
+### AI Commander
+
+The AI opponent is not a random number generator — it's a reactive adversary:
+
+- **Hunt mode**: After scoring a hit, the AI systematically probes neighboring cells
+- **Smart targeting**: Probability increases with round (up to 85% chance of choosing a cell near a ship)
+- **Checkerboard optimization**: From round 2+, the AI uses a checkerboard firing pattern to cover the grid efficiently
+- **Decoy awareness**: AI doesn't know which cells are Ghost Fleet decoys and can waste shots on them
+- **Dynamic comms**: The AI taunts you with context-aware messages that change based on:
+  - Difficulty level (easy bravado → hard tactical callouts)
+  - Hit/miss events ("Direct hit. Your hull is breached." / "A miss. Recalculating...")
+  - Who's winning ("Impressive... but insufficient." / "Surrender now.")
+  - Boss encounters ("You dare challenge ME?")
 
 ### Scoring System
 
 ```
-Score = Base + Round Bonus + Accuracy Bonus − Damage Penalty + Ability Bonus + Modifier Bonus
+Score = Base + Round Bonus + Accuracy Bonus − Damage Penalty
+      + Ability Bonus + Modifier Bonus + Boss Bonus
+      + Combo Bonus + Power-Up Bonus + Bounty Bonus
 
 Base:            1000 (win) / 150 (loss)
 Round Bonus:     round × 100
 Accuracy Bonus:  accuracy% × 5
+Sharp Eye:       accuracy% × 1.5 × stacks (if upgrade held)
 Damage Penalty:  hits_taken × 80
 Ability Bonus:   abilities_used × 40
 Modifier Bonus:  200 (if round had a modifier)
+Boss Bonus:      500 (if boss round)
+Combo Bonus:     maxCombo × 50
+Power-Up Bonus:  power_ups_collected × 100
+Bounty Hunter:   hits × 200 × stacks (if upgrade held)
 
-Win Streak ×:    ×1.25 at 3-streak, +0.25 per additional win
+Win Streak ×:    ×1.25 at 3-streak, +0.25 per additional consecutive win
 ```
 
-### Visual & Audio Design
+---
 
-- **Animated ocean background** — canvas-based underwater scene with light rays, particles, and caustic waves
-- **CRT command-center aesthetic** — scanline overlay, vignette, monospace typography
+## Visual & Audio Design
+
+- **Animated ocean background** — canvas-based underwater scene with light rays, floating particles, and caustic wave patterns
+- **CRT command-center aesthetic** — scanline overlay, vignette, monospace typography, panel glow effects
 - **Radar sweep** — rotating scan animation on the enemy grid
-- **Sound design** — Web Audio API synthesis for torpedoes, explosions, misses, encryption, and victory/defeat
+- **Combo flash effects** — amber glow at 3×, red pulse at 5×
+- **Boss banners** — animated warning indicators with boss name and mechanic description
+- **Upgrade picker** — card-based selection UI with hover glow between rounds
+- **Active upgrade strip** — persistent badges showing your current build
+- **Power-up toasts** — instant feedback when hidden cells are discovered
+- **AI comm feed** — italic red messages in the combat log showing AI reactions
+- **Shield indicator** — glowing cyan overlay when Emergency Shield is active
+- **Sound design** — Web Audio API synthesis for torpedoes, explosions, misses, encryption, combo hits, and victory/defeat fanfares
 - **FHE encryption visualization** — matrix-rain cipher effect during ship deployment
 - **Screen shake** — camera shake on incoming hits
-- **Combat activity log** — real-time timestamped battle events with ability tracking
+- **Combat activity log** — real-time timestamped battle events with ability, power-up, and AI comm tracking
 - **Glitch title animation** — chromatic aberration effect on the SHADOWFLEET logo
+- **Pass-and-play screens** — classified-document countdown with last-shot feedback for PvP handoffs
+
+---
 
 ## Architecture
 
 ```
-┌──────────────────────┐     ┌──────────────────────────┐
-│   React Frontend     │────▶│  ShadowFleet.sol         │
-│   (Vite + TS)        │     │  (Solidity + fhEVM)      │
-│                      │     │                          │
-│  - Ship placement    │     │  - Encrypted ship storage│
-│  - Battle grids      │     │  - FHE hit computation   │
-│  - Campaign engine   │     │  - Turn management       │
-│  - Abilities system  │     │  - Public decryption     │
-│  - Sound engine      │     │  - Input validation      │
-│  - FHE visualization │     │  - Winner detection      │
-│  - Demo AI opponent  │     │                          │
-│  - fhevmjs enc.     │     │                          │
-└──────────────────────┘     └──────────────────────────┘
-         │                          │
-         │                          ▼
-         │               ┌──────────────────────────┐
-         └──────────────▶│  Zama Protocol (Sepolia)  │
-                         │  Threshold FHE Network    │
-                         │  - Key management         │
-                         │  - Decryption proofs       │
-                         └──────────────────────────┘
+┌───────────────────────────┐     ┌──────────────────────────┐
+│   React Frontend          │────▶│  ShadowFleet.sol         │
+│   (Vite + TypeScript)     │     │  (Solidity + fhEVM)      │
+│                           │     │                          │
+│  - Infinite campaign      │     │  - Encrypted ship storage│
+│  - Roguelike upgrades     │     │  - FHE hit computation   │
+│  - Boss encounters        │     │  - Turn management       │
+│  - Power-up system        │     │  - Decryption proofs     │
+│  - Combo scoring          │     │  - Input validation      │
+│  - Local PvP engine       │     │  - Winner detection      │
+│  - 5 tactical abilities   │     │                          │
+│  - Reactive AI + comms    │     │                          │
+│  - Sound engine           │     │                          │
+│  - FHE visualization      │     │                          │
+│  - Demo mode (no wallet)  │     │                          │
+└───────────────────────────┘     └──────────────────────────┘
+         │                               │
+         │                               ▼
+         │                    ┌──────────────────────────┐
+         └───────────────────▶│  Zama Protocol (Sepolia)  │
+                              │  Threshold FHE Network    │
+                              │  - Key management         │
+                              │  - Decryption proofs      │
+                              └──────────────────────────┘
 ```
 
 ## Tech Stack
@@ -184,19 +304,22 @@ Win Streak ×:    ×1.25 at 3-streak, +0.25 per additional win
 |-------|-----------|
 | Smart Contract | Solidity 0.8.27 + `@fhevm/solidity` |
 | FHE Runtime | Zama Protocol (fhEVM on Sepolia) |
-| Development | Hardhat + `@fhevm/hardhat-plugin` |
+| Development | Hardhat 3 + `@fhevm/hardhat-plugin` |
 | Frontend | React 18 + Vite + TypeScript |
-| Animation | HTML5 Canvas + CSS animations |
-| Audio | Web Audio API (synthesized SFX) |
+| Animation | HTML5 Canvas + CSS animations + keyframes |
+| Audio | Web Audio API (synthesized SFX — no asset files) |
 | Wallet | MetaMask (Sepolia testnet) |
 | Encryption | `fhevmjs` client-side encryption |
+| Testing | 12-test suite with fhEVM mock |
+
+---
 
 ## Getting Started
 
 ### Prerequisites
 
 - Node.js 20+
-- MetaMask with Sepolia testnet ETH
+- MetaMask with Sepolia testnet ETH (for on-chain play)
 
 ### Smart Contract
 
@@ -224,53 +347,60 @@ npm run deploy:sepolia
 cd frontend
 npm install
 
-# Set the deployed contract address
+# Set the deployed contract address (optional)
 cp .env.example .env
 # Edit .env: VITE_CONTRACT_ADDRESS=0xYourDeployedAddress
 
 npm run dev
 ```
 
-> **Demo mode**: If no `VITE_CONTRACT_ADDRESS` is set, the frontend runs an infinite campaign against an AI opponent with escalating difficulty, round modifiers, 5 abilities, and scoring — no wallet or deployment required.
+> **Demo mode**: If no `VITE_CONTRACT_ADDRESS` is set, the frontend runs the full game — infinite campaign with all systems (upgrades, bosses, power-ups, combos, abilities) and local PvP — against an AI opponent. No wallet or deployment required.
+
+---
 
 ## Project Structure
 
 ```
 shadow-fleet/
 ├── contracts/
-│   └── ShadowFleet.sol          # Main game contract with FHE
+│   └── ShadowFleet.sol            # FHE game contract — encrypted ship storage + hit computation
 ├── test/
-│   └── ShadowFleet.ts           # 12-test comprehensive suite
+│   └── ShadowFleet.ts             # 12-test suite: creation, joining, placement, battle, resolution
 ├── deploy/
-│   └── deploy.ts                # Hardhat deployment script
+│   └── deploy.ts                  # Hardhat deployment script for Sepolia
 ├── frontend/
 │   ├── src/
 │   │   ├── components/
-│   │   │   ├── Header.tsx        # Nav bar with network indicator
-│   │   │   ├── HeroLanding.tsx   # Landing with glitch title + typing animation
-│   │   │   ├── ShipPlacement.tsx # Ship deployment with FHE visual
-│   │   │   ├── BattleView.tsx    # Dual-grid battle with HUD + abilities + log
-│   │   │   ├── GameOver.tsx      # Victory/defeat with stats
-│   │   │   ├── RoundComplete.tsx # Between-round stats + ability unlock
-│   │   │   ├── WaitingRoom.tsx   # Sonar animation waiting screen
-│   │   │   ├── JoinGameModal.tsx # Modal for joining games by ID
-│   │   │   ├── GameBoard.tsx     # Interactive grid with radar sweep
-│   │   │   ├── OceanBackground.tsx # Canvas animated underwater scene
-│   │   │   └── FHEVisual.tsx     # Matrix-rain encryption animation
+│   │   │   ├── Header.tsx          # Nav bar with network indicator + wallet connect
+│   │   │   ├── HeroLanding.tsx     # Landing page — glitch title, typed subtitle, mode selection
+│   │   │   ├── ShipPlacement.tsx   # Ship deployment with counter bars + FHE visual
+│   │   │   ├── BattleView.tsx      # Battle HUD — grids, abilities, combo counter, AI comms, upgrades
+│   │   │   ├── GameOver.tsx        # On-chain victory/defeat stats
+│   │   │   ├── RoundComplete.tsx   # Between-round: stats, upgrade picker, history, ability unlock
+│   │   │   ├── PassDevice.tsx      # PvP pass-and-play handoff with countdown + last-shot feedback
+│   │   │   ├── PvpGameOver.tsx     # PvP game-over with side-by-side comparative stats
+│   │   │   ├── WaitingRoom.tsx     # Sonar animation waiting screen
+│   │   │   ├── JoinGameModal.tsx   # Modal for joining on-chain games by ID
+│   │   │   ├── GameBoard.tsx       # Interactive 5×5 grid with radar sweep + cell states
+│   │   │   ├── OceanBackground.tsx # Canvas animated underwater scene (rays, particles, caustics)
+│   │   │   └── FHEVisual.tsx       # Matrix-rain cipher animation for encryption events
 │   │   ├── lib/
-│   │   │   ├── contract.ts       # ABI, address, types
-│   │   │   ├── demoGame.ts       # Campaign engine, AI, abilities, scoring
-│   │   │   ├── wallet.ts         # MetaMask connection + chain switching
-│   │   │   ├── sound.ts          # Web Audio API synthesized SFX
-│   │   │   └── utils.ts          # Cell math, address formatting
+│   │   │   ├── contract.ts         # ABI, address, types, Phase enum, grid constants
+│   │   │   ├── demoGame.ts         # Campaign engine: AI, upgrades, bosses, combos, power-ups, comms
+│   │   │   ├── localMultiplayer.ts # Local PvP engine: 2-player hot-seat with turn isolation
+│   │   │   ├── wallet.ts           # MetaMask connection + Sepolia chain switching
+│   │   │   ├── sound.ts            # Web Audio API synthesized SFX (no asset files)
+│   │   │   └── utils.ts            # Cell math, address formatting helpers
 │   │   ├── styles/
-│   │   │   └── global.css        # Full design system (command-center theme)
-│   │   ├── App.tsx               # Main app with campaign flow
-│   │   └── main.tsx              # Entry point
+│   │   │   └── global.css          # Full design system — CRT command-center theme
+│   │   ├── App.tsx                 # Main app: campaign flow, PvP flow, ability/upgrade handlers
+│   │   └── main.tsx                # Entry point
 │   └── index.html
-├── hardhat.config.ts
+├── hardhat.config.ts               # Hardhat 3 + fhEVM plugin configuration
 └── package.json
 ```
+
+---
 
 ## Why This Game Needs FHE
 
@@ -281,6 +411,8 @@ Remove encryption from Shadow Fleet and you don't get a worse game — you get *
 3. **Tension** — the excitement comes from not knowing what's behind the fog
 
 Commit-reveal won't work here because you'd need to reveal individual cells on demand while keeping the rest hidden — a property that only FHE provides. With FHE, the contract can answer "is this cell a ship?" without ever learning which cells are ships.
+
+Every game system in Shadow Fleet — from abilities to boss mechanics to power-ups — builds on this core invariant: **information is hidden until computation reveals exactly one bit of it**. That's what makes FHE the right primitive, and that's what makes the game work.
 
 ## License
 

@@ -12,6 +12,7 @@ interface Props {
   onSelectUpgrade: (id: string) => void;
   onNextRound: () => void;
   onBackToMenu: () => void;
+  onViewHighScores?: () => void;
 }
 
 function formatTime(ms: number): string {
@@ -20,7 +21,7 @@ function formatTime(ms: number): string {
   return m > 0 ? `${m}m ${s % 60}s` : `${s}s`;
 }
 
-export default function RoundComplete({ stats, campaign, newAbility, canAdvance, isCampaignOver, upgradeChoices, onSelectUpgrade, onNextRound, onBackToMenu }: Props) {
+export default function RoundComplete({ stats, campaign, newAbility, canAdvance, isCampaignOver, upgradeChoices, onSelectUpgrade, onNextRound, onBackToMenu, onViewHighScores }: Props) {
   const [upgradeSelected, setUpgradeSelected] = useState(false);
 
   useEffect(() => {
@@ -345,9 +346,16 @@ export default function RoundComplete({ stats, campaign, newAbility, canAdvance,
           <p style={{ color: "var(--text-muted)", fontSize: "0.75rem", marginBottom: "1.5rem", fontFamily: "var(--font-mono)" }}>
             Final Score: {campaign.totalScore.toLocaleString()} · {campaign.roundsWon}W {campaign.roundsLost}L · Best Streak: {campaign.bestStreak}
           </p>
-          <button className="btn btn-primary btn-lg" onClick={onBackToMenu}>
-            ⚓ NEW CAMPAIGN
-          </button>
+          <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap", justifyContent: "center" }}>
+            <button className="btn btn-primary btn-lg" onClick={onBackToMenu}>
+              ⚓ NEW CAMPAIGN
+            </button>
+            {onViewHighScores && (
+              <button className="btn btn-secondary" onClick={onViewHighScores}>
+                🏆 HIGH SCORES
+              </button>
+            )}
+          </div>
         </div>
       ) : canAdvance ? (
         <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap", justifyContent: "center" }}>
